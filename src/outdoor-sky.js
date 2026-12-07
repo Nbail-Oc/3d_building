@@ -1,61 +1,69 @@
-import { BackSide, Color, Mesh, ShaderMaterial, SphereGeometry } from 'three';
+import {
+  BackSide, Mesh, PMREMGenerator, RepeatWrapping, ShaderMaterial, SphereGeometry,
+  SRGBColorSpace, TextureLoader,
+} from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
-export function makeOutdoorSky(scene) {
-  const sky=new Mesh(new SphereGeometry(95,20,12),new ShaderMaterial({
-    side:BackSide,depthWrite:false,
-    uniforms:{skyColor:{value:new Color()},cloudColor:{value:new Color()}},
+export function makeOutdoorSky(scene,renderer,invalidate) {
+  const asset=name=>new URL(`environment/${name}`,document.baseURI).href;
+  const sky=new Mesh(new SphereGeometry(95,24,16),new ShaderMaterial({
+    side:BackSide,depthWrite:false,toneMapped:false,
+    uniforms:{panorama:{value:null}},
     vertexShader:`
       varying vec3 direction;
-      void main() {
+      void main(){
         direction=position;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
       }
     `,
     fragmentShader:`
+      uniform sampler2D panorama;
       varying vec3 direction;
-      uniform vec3 skyColor;
-      uniform vec3 cloudColor;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      float noise(vec2 p){
-        vec2 i=floor(p),f=fract(p);
-        f=f*f*(3.0-2.0*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-                   mix(hash(i+vec2(0,1)),hash(i+1.0),f.x),f.y);
-      }
       void main(){
         vec3 ray=normalize(direction);
-        float horizon=clamp(ray.y,0.0,1.0);
-        vec3 color=mix(skyColor*1.55,skyColor,smoothstep(0.0,.7,horizon));
-        if(ray.y>.055){
-          vec2 origin=ray.xz/max(.12,ray.y)*1.4;
-          float transmittance=1.0;
-          vec3 scattered=vec3(0.0);
-          for(int i=0;i<5;i++){
-            float height=float(i)*.075;
-            vec2 p=origin*(1.0+height)+vec2(8,11);
-            float density=noise(p)*.65+noise(p*2.17)*.25+noise(p*4.71)*.1;
-            float opacity=smoothstep(.48,.79,density)*.46;
-            scattered+=cloudColor*(.67+height)*transmittance*opacity;
-            transmittance*=1.0-opacity;
-          }
-          color=mix(color,color*transmittance+scattered,smoothstep(.055,.23,ray.y));
-        }
-        gl_FragColor=vec4(color,1.0);
-        #include <tonemapping_fragment>
+        vec2 uv=vec2(.5+atan(ray.z,ray.x)*.159154943,.5+asin(clamp(ray.y,-1.,1.))*.318309886);
+        gl_FragColor=texture2D(panorama,uv);
         #include <colorspace_fragment>
       }
     `,
   }));
   sky.renderOrder=6;
   sky.visible=false;
+  sky.frustumCulled=false;
   scene.add(sky);
+  const textures=new Map();
+  const loader=new TextureLoader();
+  for(const [daylight,file] of [[true,'overcast-day.webp'],[false,'rooftop-evening.webp']]){
+    loader.loadAsync(asset(file)).then(texture=>{
+      texture.colorSpace=SRGBColorSpace;
+      texture.wrapS=RepeatWrapping;
+      texture.generateMipmaps=false;
+      texture.minFilter=texture.magFilter;
+      textures.set(daylight,texture);
+      invalidate();
+    }).catch(error=>console.warn('Exterior panorama unavailable',error));
+  }
+  let reflection,previousEnvironment=scene.environment;
+  new HDRLoader().loadAsync(asset('rooftop-evening.hdr')).then(texture=>{
+    const generator=new PMREMGenerator(renderer);
+    reflection=generator.fromEquirectangular(texture).texture;
+    generator.dispose();
+    texture.dispose();
+    invalidate();
+  }).catch(error=>console.warn('Exterior HDR lighting unavailable',error));
   return {
     update(camera,daylight){
-      sky.visible=Boolean(camera);
-      if(!camera)return;
-      sky.position.copy(camera.position);
-      sky.material.uniforms.skyColor.value.set(daylight?'#8cb3d6':'#344866');
-      sky.material.uniforms.cloudColor.value.set(daylight?'#f3f1e9':'#8e8294');
+      const texture=textures.get(daylight!==false);
+      sky.visible=Boolean(camera&&texture);
+      if(sky.visible){
+        sky.position.copy(camera.position);
+        sky.material.uniforms.panorama.value=texture;
+      }
+      if(reflection){
+        if(scene.environment!==reflection)previousEnvironment=scene.environment;
+        if(daylight===false)scene.environment=reflection;
+        else if(scene.environment===reflection)scene.environment=previousEnvironment;
+      }
     },
   };
 }

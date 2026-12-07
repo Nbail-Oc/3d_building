@@ -7,6 +7,7 @@ const skin=.003;
 export function makeCollision(model,index,openings) {
   const tagged=[], fallback=[], panes=[], furniture=[], furnitureBounds=[], hidden=new Set();
   model.traverse(o=>{
+    if(o.userData.overviewOnly)return;
     const dimensions=o.userData.furniture_collider_m;
     if(Array.isArray(dimensions)&&dimensions.length===3&&dimensions.every(x=>Number.isFinite(x)&&x>0)){
       const shape=new Mesh(new BoxGeometry(...dimensions));

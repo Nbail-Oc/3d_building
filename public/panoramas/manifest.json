@@ -6,14 +6,22 @@
   ],
   "rooms": {
     "unit-01--living": {
-      "file": "unit-01--living.jpg",
+      "file": "unit-01--living-evening-v2.png",
+      "size": [1774, 887],
       "origin": [
         12.278439998626709,
         1.6500051409006113,
         -19.456100463867188
       ],
       "name": "Living",
-      "preview": "unit-01--living-preview.webp"
+      "preview": "unit-01--living-evening-v2-preview.webp",
+      "sample": {
+        "file": "lythwood-lounge-sample.webp",
+        "label": "External photo sample · Lythwood Lounge",
+        "heading": 57,
+        "size": [6144, 3072],
+        "source": "https://polyhaven.com/a/lythwood_lounge"
+      }
     },
     "passage": {
       "file": "passage.jpg",

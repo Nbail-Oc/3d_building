@@ -20,6 +20,7 @@
       <button id="pano-toggle" class="label-toggle pano-toggle" type="button" aria-pressed="false">360°</button>
       <button id="fixture-toggle" class="label-toggle" type="button" aria-pressed="true">Lights</button>
       <label class="lighting">Lighting <select id="lighting" disabled aria-label="Lighting preset"></select></label>
+      <button id="fullscreen" class="label-toggle" type="button" hidden>Fullscreen</button>
     </div>
   </header>
   <main id="layout" class="layout">
@@ -37,7 +38,13 @@
     </aside>
     <section id="viewport" class="viewport" aria-label="Interactive floor model" aria-busy="true">
       <canvas id="scene" tabindex="0" aria-label="3D floor. Use the room list to enter by keyboard."></canvas>
-      <span class="view-index" id="view-index"><i></i> OVERVIEW</span>
+      <div class="overview-tools">
+        <span class="view-index" id="view-index"><i></i> OVERVIEW</span>
+        <button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Hide rooms" title="Hide rooms">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM10 5v14m6-9-2 2 2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Hide rooms</span>
+        </button>
+      </div>
       <div id="loading" class="loading" role="status">
         <div class="load-card">
           <strong id="load-title">Opening the floor</strong>

@@ -1,5 +1,6 @@
 import {
-  ACESFilmicToneMapping, Box3, Color, PerspectiveCamera, PCFShadowMap,
+  ACESFilmicToneMapping, Box3, BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial,
+  PerspectiveCamera, PCFShadowMap,
   PMREMGenerator, Quaternion, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { gsap } from 'gsap';
@@ -21,12 +22,35 @@ import { makeDetail } from './detail.js';
 import { makeOutdoorSky } from './outdoor-sky.js';
 import { furnishDetails } from './decor.js';
 import { makePanorama } from './panorama.js';
+import wallCaps from './wall-caps.json';
 
 const motion=seconds=>matchMedia('(prefers-reduced-motion:reduce)').matches?0:seconds;
 const canvas=ui('scene');
+const landscape=matchMedia('(pointer: coarse) and (orientation: landscape)');
+const fullscreen=ui('fullscreen');
+function syncFullscreen(){
+  fullscreen.hidden=!landscape.matches||!document.fullscreenEnabled||Boolean(document.fullscreenElement);
+}
+function enterFullscreen(){
+  if(document.fullscreenEnabled&&!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+}
+fullscreen.addEventListener('click',enterFullscreen);
+document.addEventListener('fullscreenchange',syncFullscreen);
+landscape.addEventListener('change',()=>{
+  if(landscape.matches&&navigator.userActivation?.isActive)enterFullscreen();
+  else if(!landscape.matches&&document.fullscreenElement===document.documentElement){
+    document.exitFullscreen().catch(()=>{});
+  }
+  syncFullscreen();
+});
+syncFullscreen();
 async function boot(){
-  const renderer=new WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  const query=new URLSearchParams(location.search);
+  const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
   const nativeScale=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.25:1.55);
+  const photoScale=Math.min(devicePixelRatio,2);
   renderer.setPixelRatio(nativeScale);
   renderer.outputColorSpace=SRGBColorSpace;
   renderer.toneMapping=ACESFilmicToneMapping;
@@ -44,6 +68,16 @@ async function boot(){
     studio.dispose();
     pmrem.dispose();
   }
+  if(!query.has('plan')&&!query.has('model')){
+    const geometry=new BufferGeometry();
+    geometry.setAttribute('position',new Float32BufferAttribute(wallCaps.vertices,3));
+    geometry.setIndex(wallCaps.indices);
+    geometry.computeVertexNormals();
+    const caps=new Mesh(geometry,new MeshLambertMaterial({color:'#d9c5aa',flatShading:true}));
+    caps.name='overview-wall-caps';
+    caps.userData.overviewOnly=true;
+    model.add(caps);
+  }
   prepareUnitMeshes(model);
   const preview=quality?await makeQualityPreview(renderer,scene,model,plan,quality,settings,()=>{dirty=true;}):null;
   loading(undefined,'Preparing rooms and walkable surfaces');
@@ -60,7 +94,7 @@ async function boot(){
   const menuCamera=new PerspectiveCamera(38,1,.15,Math.max(160,bounds.getSize(new Vector3()).length()*7));
   const walkCamera=new PerspectiveCamera(63,1,.035,115);
   const lights=makeLighting(scene,renderer,plan,index,bounds,Boolean(quality));
-  const sky=makeOutdoorSky(scene);
+  const sky=makeOutdoorSky(scene,renderer,()=>{dirty=true;});
   const outdoorViews=new Map(index.rooms.map(room=>[room.id,index.openings.filter(opening=>
     opening.connects.includes(room.id)&&['window','sliding'].includes(opening.kind))]));
   const lookDirection=new Vector3(),toOpening=new Vector3();
@@ -79,7 +113,6 @@ async function boot(){
   const detail=makeDetail(model);
   let mode='menu',transitioning=false,last=0,focusRoom=null,returnFocus=null,labelsVisible=false,panoVisible=false;
   let panorama=false;
-  const query=new URLSearchParams(location.search);
   const usePhotos=!['plan','model','furnished','quality'].some(key=>query.has(key));
   const photo=makePanorama(()=>{dirty=true;}, message=>{
     const status=ui('pano-status');
@@ -177,7 +210,7 @@ async function boot(){
     panorama=value;
     walker.setPanorama(value);
     ui('walk-hud').classList.toggle('panorama',value);
-    if(value&&usePhotos&&focusRoom)photo.show(focusRoom.id);
+    if(value&&usePhotos&&focusRoom)photo.show(focusRoom.id,query.get('pano-source')==='sample');
     else photo.clear();
     syncLabels();
     if(mode==='walk')canvas.focus({preventScroll:true});
@@ -216,6 +249,7 @@ async function boot(){
       syncLabels();
       display.mode(mode);
       walker.start(spawn,room);
+      if(panoramic&&usePhotos)walkCamera.rotation.set(0,0,0);
       setPanorama(panoramic);
       syncLabels();
       resize();
@@ -276,13 +310,14 @@ async function boot(){
     if(benchmarking)return;
     const dt=last?Math.min(.075,(now-last)/1000):0;
     last=now;
-    if(mode==='menu')menu.step();
+    if(mode==='menu')menu.step(now);
     else walker.step(dt);
     const camera=visualCameras[mode];
     const moved=savedPosition.distanceToSquared(camera.position)>1e-8 ||
       Math.abs(savedRotation.dot(camera.quaternion))<1-1e-10;
     if(dirty||moved||camera!==previousCamera){
-      sky.update(mode==='walk'&&seesSky(walkCamera,focusRoom)?walkCamera:null,lights.profiles[lights.selected]?.daylight);
+      const overview=mode==='menu';
+      sky.update(!overview&&seesSky(walkCamera,focusRoom)?camera:null,lights.profiles[lights.selected]?.daylight);
       const action=mode==='walk'&&!panorama?operable.target(walkCamera,focusRoom,collider):null;
       interaction.hidden=!action;
       if(action)interaction.lastElementChild.textContent=`${action.open?'Close':'Open'} ${action.sliding?'balcony slider':'door'}`;
@@ -290,21 +325,29 @@ async function boot(){
         performanceSamples.push(now-lastRender);
         if(performanceSamples.length>90)performanceSamples.shift();
       }
-      if(camera!==previousCamera){
+      const viewingPhoto=panorama&&photo.roomId;
+      if(camera!==previousCamera||viewingPhoto){
         continuousFrames=0;
         frameAverage=16.7;
-        const ratio=mode==='walk'?walkScale:nativeScale;
-        if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
       } else if(mode==='walk'&&moved&&now-lastRender<100){
         frameAverage+=((now-lastRender)-frameAverage)*.12;
         if(++continuousFrames===24){
           const next=frameAverage>24?Math.max(nativeScale*.72,walkScale-.12)
             :frameAverage<18?Math.min(nativeScale,walkScale+.06):walkScale;
-          if(next!==walkScale)renderer.setPixelRatio(walkScale=next);
+          walkScale=next;
           continuousFrames=0;
         }
       } else continuousFrames=0;
-      if(!panorama||!photo.render(renderer,camera))renderer.render(scene,camera);
+      const ratio=viewingPhoto?photoScale:mode==='walk'?walkScale:nativeScale;
+      if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+      if(overview){
+        const background=scene.background;
+        scene.background=null;
+        renderer.render(scene,camera);
+        scene.background=background;
+      } else if(!panorama||!photo.render(renderer,camera)){
+        renderer.render(scene,camera);
+      }
       previousCamera=camera;
       savedPosition.copy(camera.position);
       savedRotation.copy(camera.quaternion);

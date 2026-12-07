@@ -39,6 +39,8 @@ try{
   await page.goto(origin+'/?furnished=off');
   await page.locator('#scene[data-ready=true]').waitFor({timeout:45000});
   assert.equal(await via(page,'mode'),'menu');
+  assert.equal(await page.locator('#viewport').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(61, 92, 131)');
+  assert.equal(await page.locator('#viewport').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
   assert.equal(await page.locator('#lighting').inputValue(),'iEvening');
   assert.equal((await via(page,'collision')).source,'model');
   const rooms=await via(page,'rooms');
@@ -46,8 +48,18 @@ try{
   const ids=['unit-01--bedroom-primary','unit-01--bedroom-inner','unit-03--living'];
   await shot('01-overview');
 
+  const expandedWidth=(await page.locator('#viewport').boundingBox()).width;
+  await page.getByRole('button',{name:'Hide rooms'}).click();
+  await page.locator('#sidebar').waitFor({state:'hidden'});
+  assert((await page.locator('#viewport').boundingBox()).width>expandedWidth);
+  assert.equal(await page.getByRole('button',{name:'Show rooms'}).getAttribute('aria-expanded'),'false');
+  await page.keyboard.press('Enter');
+  await page.locator('#sidebar').waitFor({state:'visible'});
+
   for(const [i,id] of ids.entries()){
+    if(i===0)await page.emulateMedia({reducedMotion:'no-preference'});
     await page.locator('#reset').click();
+    if(i===0)await page.waitForTimeout(480);
     const point=await via(page,'screen',[id]);
     assert.equal(await via(page,'hit',point),id);
     const before=await via(page,'menuPose');
@@ -56,13 +68,55 @@ try{
     await page.waitForFunction(async({before})=>
       window.__floorViewer.menuPose.camera
         .some((n,i)=>Math.abs(n-before.camera[i])>.01),{before});
+    const initialDistance=Math.hypot(...before.camera.map((value,j)=>value-before.target[j]));
+    if(i===0)await page.waitForTimeout(460);
+    const focused=await via(page,'menuPose');
+    const hoverDistance=Math.hypot(...focused.camera.map((value,j)=>value-focused.target[j]));
+    assert(Math.abs(hoverDistance/initialDistance-.95)<.002,'Expected a subtle 5% hover zoom');
     await shot(`02-hover-${i+1}`);
-    await page.mouse.move(105,72);
+    if(i===0){
+      const emptyEdge=await page.evaluate(id=>{
+        const viewer=window.__floorViewer;
+        const origin=viewer.screen(id);
+        for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){
+          for(let step=6;step<420;step++){
+            const x=origin[0]+dx*step,y=origin[1]+dy*step;
+            if(!viewer.hit(x,y)&&viewer.hit(x-dx*3,y-dy*3)===id)return [x,y];
+          }
+        }
+      },id);
+      assert(emptyEdge,'Expected a blank point beside the focused room');
+      await page.mouse.move(...emptyEdge);
+    } else await page.mouse.move(105,72);
     await page.locator('#tooltip').waitFor({state:'hidden'});
     await page.waitForFunction(async({before})=>
       window.__floorViewer.menuPose.camera
         .every((n,i)=>Math.abs(n-before.camera[i])<.025),{before});
+    if(i===0)await page.emulateMedia({reducedMotion:'reduce'});
   }
+
+  const bedroom='unit-01--bedroom-primary', bathroom='unit-01--toilet-primary';
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.mouse.move(...await via(page,'screen',[bedroom]));
+  await page.locator(`#tooltip[data-room="${bedroom}"]`).waitFor();
+  await page.waitForTimeout(460);
+  const flicker=await page.evaluate(([first, second])=>{
+    const viewer=window.__floorViewer;
+    const surface=document.querySelector('#scene');
+    const tooltip=document.querySelector('#tooltip');
+    const a=viewer.screen(first),b=viewer.screen(second);
+    return [b,a,b,a,b,a].map(([clientX,clientY])=>{
+      surface.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX,clientY}));
+      return tooltip.dataset.room;
+    });
+  },[bedroom,bathroom]);
+  assert(flicker.every(id=>id===bedroom),'Rapid movement near the edge changed the focused room');
+  await page.mouse.move(...await via(page,'screen',[bathroom]));
+  await page.locator(`#tooltip[data-room="${bathroom}"]`).waitFor();
+  await page.mouse.move(105,72);
+  await page.locator('#tooltip').waitFor({state:'hidden'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#reset').click();
 
   for(const [i,id] of ids.entries()){
     if(i===0){
@@ -198,6 +252,14 @@ try{
   await device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const mobileShot=new URL('09-mobile-walk.png',shots).pathname.replace(/^\/(?=[A-Za-z]:)/,'');
   await touch.screenshot({path:mobileShot});
+  await touch.setViewportSize({width:844,height:390});
+  await touch.waitForFunction(()=>{
+    const stage=document.querySelector('#viewport').getBoundingClientRect();
+    return stage.height>=innerHeight-2&&stage.width>=innerWidth-2;
+  });
+  assert((await touch.locator('#joystick').boundingBox()).width>=115);
+  await touch.screenshot({path:new URL('12-mobile-landscape.png',shots).pathname.replace(/^\/(?=[A-Za-z]:)/,'')});
+  await touch.setViewportSize({width:390,height:664});
   await touch.getByRole('button',{name:'Back to floor'}).tap();
   await waitFor(touch,'mode','menu');
 
@@ -230,6 +292,36 @@ try{
     return Math.hypot(p[0]-target[0],p[2]-target[1])<.18;
   },[x-dx*slider.width*.22,z-dz*slider.width*.22],{timeout:18000});
   await page.keyboard.up('KeyW');
+  const livingPhoto=page.waitForResponse(response=>response.ok()&&
+    response.url().endsWith('/panoramas/unit-01--living-evening-v2.png'));
+  await page.goto(origin+'/?pano=unit-01--living');
+  await livingPhoto;
+  await waitFor(page,'photoRoom','unit-01--living');
+  const photoScreenshot=await page.locator('#viewport').screenshot();
+  const fillsViewport=await page.evaluate(async data=>{
+    const image=new Image();
+    image.src='data:image/png;base64,'+data;
+    await image.decode();
+    const canvas=document.createElement('canvas');
+    const {width,height}=image;
+    canvas.width=width;
+    canvas.height=height;
+    const pixels=canvas.getContext('2d');
+    pixels.drawImage(image,0,0);
+    const middleX=Math.floor(width/2),middleY=Math.floor(height/2);
+    return [[2,middleY],[width-3,middleY],[middleX,2],[middleX,height-3]].every(([x,y])=>{
+      const [r,g,b]=pixels.getImageData(x,y,1,1).data;
+      return Math.max(Math.abs(r-61),Math.abs(g-92),Math.abs(b-131))>8&&Math.max(r,g,b)>8;
+    });
+  },photoScreenshot.toString('base64'));
+  assert(fillsViewport,'Expected the 360 image at every edge of the viewport');
+  await shot('13-living-panorama');
+  const externalPhoto=page.waitForResponse(response=>response.ok()&&
+    response.url().endsWith('/panoramas/lythwood-lounge-sample.webp'));
+  await page.goto(origin+'/?pano=unit-01--living&pano-source=sample');
+  await externalPhoto;
+  await page.getByText('External photo sample · Lythwood Lounge',{exact:true}).waitFor();
+  await shot('14-external-panorama');
   assert.deepEqual(errors,[]);
   console.log(`Browser checks passed. ${rooms.length} safe spawns, room entry, wall and pane stops, door and balcony slider interaction, evening and fixture control, 360° and labels, Pointer Lock, and touch navigation.`);
 } finally {

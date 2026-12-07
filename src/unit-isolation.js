@@ -148,6 +148,8 @@ export function prepareUnitMeshes(model) {
   model.updateMatrixWorld(true);
   const modelInverse = new Matrix4().copy(model.matrixWorld).invert();
   const toSplit = [];
+  const wallCaps = model.getObjectByName('overview-wall-caps');
+  if(wallCaps)toSplit.push({mesh:wallCaps,clipFloorInfill:false});
 
   const walls = model.getObjectByName('shell--walls');
   if (walls) {
@@ -294,7 +296,7 @@ export function makeUnitIsolation(renderer, model, index, roomLabels, panoPins, 
   }
 
   function setBucketVisible(bucket, visible) {
-    for (const mesh of bucketMeshes.get(bucket)) mesh.visible = visible;
+    for (const mesh of bucketMeshes.get(bucket)) mesh.visible = visible&&(!walkScope||!mesh.userData.overviewOnly);
   }
 
   function applyFloorClipping(unitId) {

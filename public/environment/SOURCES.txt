@@ -1,0 +1,15 @@
+rooftop-evening.hdr and rooftop-evening.webp
+Joburg Central Sunset, Poly Haven, CC0
+https://polyhaven.com/a/sunset_jhbcentral
+The HDRI was downsized for reflection lighting. The panorama was tone mapped for display.
+
+overcast-day.webp
+Tone-mapped copy of the project's existing quality-review/overcast-1k.hdr.
+
+aerial-city-clouds.webp
+ImageGen aerial cityscape with clouds. This illustrative backdrop is shared by the cutaway and panorama views.
+
+../panoramas/lythwood-lounge-sample.webp
+Lythwood Lounge, Greg Zaal / Poly Haven, CC0.
+https://polyhaven.com/a/lythwood_lounge
+Tone-mapped source resized to 6144 × 3072 for the external comparison view.

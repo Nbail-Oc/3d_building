@@ -1,12 +1,16 @@
-import { BackSide, LinearFilter, Mesh, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader } from 'three';
+import {
+  BackSide, LinearFilter, Mesh, PerspectiveCamera, RepeatWrapping, Scene,
+  ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2,
+} from 'three';
 
 export function makePanorama(invalidate, report) {
   const base = new URL('panoramas/', new URL(import.meta.env.BASE_URL, document.baseURI));
   const scene = new Scene();
+  const view = new PerspectiveCamera(94, 1, .1, 12);
   const loader = new TextureLoader();
   const material = new ShaderMaterial({
     side: BackSide,
-    uniforms: {panorama: {value: null}},
+    uniforms: {panorama: {value: null}, texel: {value: new Vector2()}, sharpen: {value: 0}, heading: {value: 0}},
     vertexShader: `
       varying vec3 ray;
       void main(){
@@ -16,12 +20,26 @@ export function makePanorama(invalidate, report) {
     `,
     fragmentShader: `
       uniform sampler2D panorama;
+      uniform vec2 texel;
+      uniform float sharpen;
+      uniform float heading;
       varying vec3 ray;
       void main(){
         const float PI=3.141592653589793;
         vec3 n=normalize(ray);
-        vec2 uv=vec2(.5+atan(n.x,-n.z)/(2.0*PI),.5+asin(clamp(n.y,-1.0,1.0))/PI);
-        gl_FragColor=texture2D(panorama,uv);
+        vec2 uv=vec2(.5+heading+atan(n.x,-n.z)/(2.0*PI),.5+asin(clamp(n.y,-1.0,1.0))/PI);
+        vec3 color=texture2D(panorama,uv).rgb;
+        if(sharpen>0.0){
+          vec3 north=texture2D(panorama,uv+vec2(0.0,texel.y)).rgb;
+          vec3 south=texture2D(panorama,uv-vec2(0.0,texel.y)).rgb;
+          vec3 east=texture2D(panorama,uv+vec2(texel.x,0.0)).rgb;
+          vec3 west=texture2D(panorama,uv-vec2(texel.x,0.0)).rgb;
+          vec3 low=min(color,min(min(north,south),min(east,west)));
+          vec3 high=max(color,max(max(north,south),max(east,west)));
+          vec3 detail=color-(north+south+east+west)*.25;
+          color=clamp(color+detail*sharpen*clamp(1.0-(high-low)*1.4,.25,1.0),low,high);
+        }
+        gl_FragColor=vec4(color,1.0);
         #include <colorspace_fragment>
       }
     `,
@@ -37,7 +55,7 @@ export function makePanorama(invalidate, report) {
     report('');
     invalidate();
   }
-  async function show(id) {
+  async function show(id,compare=false) {
     clear();
     const current = sequence;
     report('Loading room panorama…');
@@ -50,15 +68,20 @@ export function makePanorama(invalidate, report) {
       if (current !== sequence) return;
       const entry = rooms[id];
       if (!entry) throw new Error('Room panorama unavailable');
-      const texture = await loader.loadAsync(new URL(entry.file, base).href);
+      const sample=compare?entry.sample:null;
+      const texture = await loader.loadAsync(new URL(sample?.file||entry.file, base).href);
       if (current !== sequence) { texture.dispose(); return; }
       texture.colorSpace = SRGBColorSpace;
       texture.wrapS = RepeatWrapping;
       texture.generateMipmaps = false;
       texture.minFilter = LinearFilter;
+      const {width,height}=texture.image;
+      material.uniforms.texel.value.set(1/width,1/height);
+      material.uniforms.sharpen.value=width<2400?.3:0;
+      material.uniforms.heading.value=(sample?.heading||0)/360;
       material.uniforms.panorama.value = texture;
       roomId = id;
-      report('');
+      report(sample?sample.label:'');
       invalidate();
     } catch {
       if (current === sequence) report('Showing the live 3D room while the photo is unavailable.');
@@ -69,8 +92,14 @@ export function makePanorama(invalidate, report) {
     get roomId(){ return roomId; },
     render(renderer, camera) {
       if (!roomId) return false;
-      sphere.position.copy(camera.position);
-      renderer.render(scene, camera);
+      if(view.aspect!==camera.aspect){
+        view.aspect=camera.aspect;
+        const vertical=2*Math.atan(Math.tan(52*Math.PI/180)/view.aspect)*180/Math.PI;
+        view.fov=Math.min(94,Math.max(52,vertical));
+        view.updateProjectionMatrix();
+      }
+      view.quaternion.copy(camera.quaternion);
+      renderer.render(scene, view);
       return true;
     },
   };

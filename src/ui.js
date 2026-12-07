@@ -19,6 +19,15 @@ export function makeUi(plan,index,lighting,actions){
   ui('look').addEventListener('click',actions.lock);
   ui('back').addEventListener('click',actions.back);
   ui('reset').addEventListener('click',actions.reset);
+  const sidebar=ui('sidebar'), sidebarToggle=ui('sidebar-toggle');
+  sidebarToggle.addEventListener('click',()=>{
+    sidebar.hidden=!sidebar.hidden;
+    const label=sidebar.hidden?'Show rooms':'Hide rooms';
+    sidebarToggle.setAttribute('aria-expanded',String(!sidebar.hidden));
+    sidebarToggle.setAttribute('aria-label',label);
+    sidebarToggle.title=label;
+    sidebarToggle.lastElementChild.textContent=label;
+  });
 
   const units=ui('units'), list=ui('room-list'), unitSwitch=ui('unit-switch');
   units.add(new Option('All spaces',''));

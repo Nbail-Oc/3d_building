@@ -19,6 +19,8 @@ def main():
     work = Path('panorama-work')
     destination = Path('public/panoramas')
     rooms = json.loads((work / 'rooms.json').read_text(encoding='utf-8'))
+    output = destination / 'manifest.json'
+    previous = json.loads(output.read_text(encoding='utf-8'))['rooms'] if output.exists() else {}
     manifest, report = {}, {}
     for item in rooms:
         room = item['id']
@@ -26,6 +28,9 @@ def main():
         references = [work / room / f'{direction}.png' for direction in ('north', 'east', 'south', 'west')]
         if any(not path.is_file() for path in references):
             raise ValueError(f'{room}: missing a cardinal reference')
+        if previous.get(room, {}).get('file') not in (None, image_path.name):
+            manifest[room] = previous[room]
+            continue
         if not image_path.exists() and args.partial:
             continue
         with Image.open(image_path) as image:
@@ -46,7 +51,6 @@ def main():
         if thumbnail.exists():
             manifest[room]['preview'] = thumbnail.name
         report[room] = {'edge_mean_rgb_error': round(seam, 3), 'references': len(references)}
-    output = destination / 'manifest.json'
     temp = output.with_suffix('.tmp')
     temp.write_text(json.dumps({'projection': 'equirectangular-north-centered', 'size': [4096, 2048], 'rooms': manifest}, indent=2) + '\n', encoding='utf-8')
     temp.replace(output)
