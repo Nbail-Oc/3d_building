@@ -1,0 +1,17 @@
+Photorealistic architectural visualization, one seamless 360° × 180° equirectangular image, 2:1, 4096 × 2048.
+
+Space: Bedroom (unit-02--bedroom-primary), bedroom, 3.66 × 3.45 m, interior floor area 13.212 m². Model floor spans X=4.8300 m and Z=3.4544 m; use the supplied footprint for shaped rooms. Nominal clear height for enclosed rooms: 2.8 m.
+
+Exact footprint vertices in Three.js metres (X, Y, Z): [[27.2096774,0,-17.1911871],[23.7788387,0,-17.1911871],[23.7788387,0,-19.6733871],[23.5520774,0,-19.6733871],[22.4396387,0,-19.6733871],[22.3796387,0,-19.6733871],[22.3796387,0,-20.6455871],[23.5520774,0,-20.6455871],[27.2096774,0,-20.6455871]].
+
+Fixed eye point in the same coordinate system: 23.989653905232746, 1.6500051409006118, -20.069856643676758. Keep the horizon at mid-height, north at horizontal center, east at 75%, south at the wrap seam, and west at 25%. Include the true zenith and nadir.
+
+Images 1–4 are rough architectural references from that same eye point, facing north, east, south and west respectively. Preserve wall lengths and angles, ceiling level, posts, glazing, sills, doors, openings, and visible connections in every direction.
+
+Measured model openings (positions are at each opening's sill): [{"id":"unit-02--bedroom-primary-door","connects":["unit-02--circulation","unit-02--bedroom-primary"],"kind":"door","point":[22.379638671875,0,-20.207244873046875],"axis":[0,0,1],"width":0.82,"height":2.1},{"id":"unit-02--toilet-primary-door","connects":["unit-02--bedroom-primary","unit-02--toilet-primary"],"kind":"door","point":[23.109678268432617,0,-19.613386154174805],"axis":[-0.9999999999999999,0,0],"width":0.72,"height":2.1},{"id":"unit-02--bedroom-primary-window","connects":["unit-02--bedroom-primary","outside"],"kind":"window","point":[26.399999618530273,0.8999999761581421,-20.7205867767334],"axis":[-0.9999999999999999,0,0],"width":1.48,"height":1.25}].
+
+Furniture layout already checked against the floor plan: [{"id":"unit-02--bedroom-primary--bed","dimensions":[1.663569,2.049047,0.991808],"position":[25.38088,18.25371,0],"rotation":180},{"id":"unit-02--bedroom-primary--left-nightstand","dimensions":[0.446236,0.388519,0.447566],"position":[24.27098,17.42345,0],"rotation":180},{"id":"unit-02--bedroom-primary--right-nightstand","dimensions":[0.446236,0.388519,0.447566],"position":[26.49078,17.42345,0],"rotation":180},{"id":"unit-02--bedroom-primary--wardrobe","dimensions":[0.79999,0.584985,1.86051],"position":[25.01577,20.3081,0],"rotation":0}].
+
+Upholstered bed, low oak nightstands, integrated wardrobe, layered linen and muted wool. Keep the entry and balcony route clear.
+
+Use a consistent warm contemporary palette of matte warm-white plaster, smoked oak, brushed bronze, honed ivory stone, muted olive and oatmeal textiles. Evening daylight and warm interior fixtures, soft physically plausible shadowing and subtle real material texture. Keep the floor and ceiling continuous across the wrap. No people, watermarks, lettering, extra openings, floor-plan changes, collages or image borders.

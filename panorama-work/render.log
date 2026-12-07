@@ -1,0 +1,809 @@
+20:58:32 | INFO: Data are loaded, start creating Blender stuff
+20:58:32 | INFO: Blender create Mesh node collision--floors
+20:58:32 | INFO: Draco Decoder: Decode primitive collision--floors
+20:58:32 | INFO: Blender create Mesh node collision--stair-east--lower-flight
+20:58:32 | INFO: Draco Decoder: Decode primitive collision--stair-east--lower-flight
+20:58:33 | INFO: Blender create Mesh node collision--stair-east--lower-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-east--lower-landing
+20:58:33 | INFO: Blender create Mesh node collision--stair-east--return-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-east--return-landing
+20:58:33 | INFO: Blender create Mesh node collision--stair-east--upper-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-east--upper-flight
+20:58:33 | INFO: Blender create Mesh node collision--stair-east--upper-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-east--upper-landing
+20:58:33 | INFO: Blender create Mesh node collision--stair-west--lower-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-west--lower-flight
+20:58:33 | INFO: Blender create Mesh node collision--stair-west--lower-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-west--lower-landing
+20:58:33 | INFO: Blender create Mesh node collision--stair-west--return-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-west--return-landing
+20:58:33 | INFO: Blender create Mesh node collision--stair-west--upper-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-west--upper-flight
+20:58:33 | INFO: Blender create Mesh node collision--stair-west--upper-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--stair-west--upper-landing
+20:58:33 | INFO: Blender create Mesh node collision--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive collision--walls
+20:58:33 | INFO: Blender create Mesh node passage
+20:58:33 | INFO: Draco Decoder: Decode primitive passage
+20:58:33 | INFO: Blender create Mesh node passage--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive passage--ceiling
+20:58:33 | INFO: Blender create Mesh node shell--ceiling-infill
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--ceiling-infill
+20:58:33 | INFO: Blender create Mesh node shell--floor-infill
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--floor-infill
+20:58:33 | INFO: Blender create Mesh node shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Draco Decoder: Decode primitive shell--walls
+20:58:33 | INFO: Blender create Mesh node stair-east--lower-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-east--lower-flight
+20:58:33 | INFO: Blender create Mesh node stair-east--lower-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-east--lower-landing
+20:58:33 | INFO: Blender create Mesh node stair-east--return-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-east--return-landing
+20:58:33 | INFO: Blender create Mesh node stair-east--upper-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-east--upper-flight
+20:58:33 | INFO: Blender create Mesh node stair-east--upper-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-east--upper-landing
+20:58:33 | INFO: Blender create Mesh node stair-east-door--frame
+20:58:33 | INFO: Blender create Mesh node stair-east-window--frame
+20:58:33 | INFO: Blender create Mesh node stair-east-window--glass
+20:58:33 | INFO: Blender create Mesh node stair-east-window--sill
+20:58:33 | INFO: Blender create Mesh node stair-west--lower-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-west--lower-flight
+20:58:33 | INFO: Blender create Mesh node stair-west--lower-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-west--lower-landing
+20:58:33 | INFO: Blender create Mesh node stair-west--return-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-west--return-landing
+20:58:33 | INFO: Blender create Mesh node stair-west--upper-flight
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-west--upper-flight
+20:58:33 | INFO: Blender create Mesh node stair-west--upper-landing
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-west--upper-landing
+20:58:33 | INFO: Blender create Mesh node stair-west-return-guard
+20:58:33 | INFO: Draco Decoder: Decode primitive stair-west-return-guard
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+DracoDecoder | Decoded 844 vertices, 1992 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 15100 vertices, 48516 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 1988 vertices, 4620 indices
+DracoDecoder | Decoded 2272 vertices, 5352 indices
+DracoDecoder | Decoded 122 vertices, 312 indices
+DracoDecoder | Decoded 173 vertices, 570 indices
+DracoDecoder | Decoded 184 vertices, 573 indices
+DracoDecoder | Decoded 378 vertices, 1095 indices
+DracoDecoder | Decoded 283 vertices, 861 indices
+DracoDecoder | Decoded 139 vertices, 402 indices
+DracoDecoder | Decoded 308 vertices, 927 indices
+DracoDecoder | Decoded 168 vertices, 459 indices
+DracoDecoder | Decoded 279 vertices, 789 indices
+DracoDecoder | Decoded 77 vertices, 195 indices
+DracoDecoder | Decoded 2284 vertices, 7215 indices
+DracoDecoder | Decoded 189 vertices, 594 indices
+DracoDecoder | Decoded 90 vertices, 252 indices
+DracoDecoder | Decoded 90 vertices, 252 indices
+DracoDecoder | Decoded 108 vertices, 318 indices
+DracoDecoder | Decoded 166 vertices, 459 indices
+DracoDecoder | Decoded 42 vertices, 153 indices
+DracoDecoder | Decoded 803 vertices, 2337 indices
+DracoDecoder | Decoded 36 vertices, 96 indices
+DracoDecoder | Decoded 178 vertices, 579 indices
+DracoDecoder | Decoded 43 vertices, 159 indices
+DracoDecoder | Decoded 393 vertices, 1146 indices
+DracoDecoder | Decoded 140 vertices, 405 indices
+DracoDecoder | Decoded 275 vertices, 780 indices
+DracoDecoder | Decoded 78 vertices, 198 indices
+DracoDecoder | Decoded 329 vertices, 978 indices
+DracoDecoder | Decoded 145 vertices, 405 indices
+DracoDecoder | Decoded 279 vertices, 855 indices
+DracoDecoder | Decoded 144 vertices, 405 indices
+DracoDecoder | Decoded 182 vertices, 567 indices
+DracoDecoder | Decoded 121 vertices, 306 indices
+DracoDecoder | Decoded 133 vertices, 372 indices
+DracoDecoder | Decoded 139 vertices, 357 indices
+DracoDecoder | Decoded 191 vertices, 582 indices
+DracoDecoder | Decoded 395 vertices, 1140 indices
+DracoDecoder | Decoded 280 vertices, 855 indices
+DracoDecoder | Decoded 144 vertices, 405 indices
+DracoDecoder | Decoded 327 vertices, 972 indices
+DracoDecoder | Decoded 146 vertices, 411 indices
+DracoDecoder | Decoded 279 vertices, 786 indices
+DracoDecoder | Decoded 77 vertices, 195 indices
+DracoDecoder | Decoded 141 vertices, 402 indices
+DracoDecoder | Decoded 44 vertices, 159 indices
+DracoDecoder | Decoded 138 vertices, 354 indices
+DracoDecoder | Decoded 181 vertices, 522 indices
+DracoDecoder | Decoded 103 vertices, 315 indices
+DracoDecoder | Decoded 379 vertices, 1104 indices
+DracoDecoder | Decoded 160 vertices, 444 indices
+DracoDecoder | Decoded 275 vertices, 780 indices
+DracoDecoder | Decoded 76 vertices, 195 indices
+DracoDecoder | Decoded 309 vertices, 921 indices
+DracoDecoder | Decoded 167 vertices, 453 indices
+DracoDecoder | Decoded 279 vertices, 852 indices
+DracoDecoder | Decoded 140 vertices, 402 indices
+DracoDecoder | Decoded 187 vertices, 582 indices
+DracoDecoder | Decoded 742 vertices, 2418 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 120 vertices, 228 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 i20:58:33 | INFO: Blender create Mesh node stair-west-window--frame
+20:58:33 | INFO: Blender create Mesh node stair-west-window--glass
+20:58:33 | INFO: Blender create Mesh node stair-west-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-kitchen
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-kitchen
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-kitchen-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-kitchen-door--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-kitchen-guard-front
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-kitchen-guard-front
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-kitchen-guard-left
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-kitchen-guard-left
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-kitchen-guard-right
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-kitchen-guard-right
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-living
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-living
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-living-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-living-door--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-living-guard-front
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-living-guard-front
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-living-guard-left
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-living-guard-left
+20:58:33 | INFO: Blender create Mesh node unit-01--balcony-living-guard-right
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--balcony-living-guard-right
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-inner
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--bedroom-inner
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-inner--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--bedroom-inner--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-inner-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-inner-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-inner-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-inner-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-outer
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--bedroom-outer
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-outer--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--bedroom-outer--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-outer-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-outer-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-outer-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-outer-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--bedroom-primary
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-primary--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--bedroom-primary--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-primary-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-primary-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-primary-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--bedroom-primary-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-01--chajja-inner
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--chajja-inner
+20:58:33 | INFO: Blender create Mesh node unit-01--chajja-outer
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--chajja-outer
+20:58:33 | INFO: Blender create Mesh node unit-01--chajja-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--chajja-primary
+20:58:33 | INFO: Blender create Mesh node unit-01--circulation
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--circulation
+20:58:33 | INFO: Blender create Mesh node unit-01--circulation--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--circulation--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--dining
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--dining
+20:58:33 | INFO: Blender create Mesh node unit-01--dining--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--dining--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--entry--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--kitchen
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--kitchen
+20:58:33 | INFO: Blender create Mesh node unit-01--kitchen--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--kitchen--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--living
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--living
+20:58:33 | INFO: Blender create Mesh node unit-01--living--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--living--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-common
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--toilet-common
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-common--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--toilet-common--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-common-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-common-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-common-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-common-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--toilet-primary
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-primary--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--toilet-primary--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-primary-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-primary-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-primary-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-primary-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-upper
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--toilet-upper
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-upper--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-01--toilet-upper--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-upper-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-upper-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-upper-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-01--toilet-upper-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-kitchen
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-kitchen
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-kitchen-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-kitchen-door--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-kitchen-guard-front
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-kitchen-guard-front
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-kitchen-guard-left
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-kitchen-guard-left
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-kitchen-guard-right
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-kitchen-guard-right
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-living
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-living
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-living-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-living-door--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-living-guard-front
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-living-guard-front
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-living-guard-left
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-living-guard-left
+20:58:33 | INFO: Blender create Mesh node unit-02--balcony-living-guard-right
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--balcony-living-guard-right
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-inner
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--bedroom-inner
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-inner--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--bedroom-inner--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-inner-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-inner-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-inner-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-inner-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-outer
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--bedroom-outer
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-outer--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--bedroom-outer--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-outer-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-outer-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-outer-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-outer-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--bedroom-primary
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-primary--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--bedroom-primary--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-primary-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-primary-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-primary-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--bedroom-primary-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-02--chajja-inner
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--chajja-inner
+20:58:33 | INFO: Blender create Mesh node unit-02--chajja-outer
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--chajja-outer
+20:58:33 | INFO: Blender create Mesh node unit-02--chajja-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--chajja-primary
+20:58:33 | INFO: Blender create Mesh node unit-02--circulation
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--circulation
+20:58:33 | INFO: Blender create Mesh node unit-02--circulation--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--circulation--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--dining
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--dining
+20:58:33 | INFO: Blender create Mesh node unit-02--dining--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--dining--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--entry--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--kitchen
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--kitchen
+20:58:33 | INFO: Blender create Mesh node unit-02--kitchen--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--kitchen--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--living
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--living
+20:58:33 | INFO: Blender create Mesh node unit-02--living--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--living--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-common
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--toilet-common
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-common--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--toilet-common--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-common-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-common-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-common-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-common-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--toilet-primary
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-primary--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--toilet-primary--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-primary-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-primary-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-primary-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-primary-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-upper
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--toilet-upper
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-upper--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-02--toilet-upper--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-upper-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-upper-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-upper-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-02--toilet-upper-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-kitchen
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-kitchen
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-kitchen-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-kitchen-door--glass
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-kitchen-guard-front
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-kitchen-guard-front
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-kitchen-guard-left
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-kitchen-guard-left
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-kitchen-guard-right
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-kitchen-guard-right
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-living
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-living
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-living-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-living-door--glass
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-living-guard-front
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-living-guard-front
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-living-guard-left
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-living-guard-left
+20:58:33 | INFO: Blender create Mesh node unit-03--balcony-living-guard-right
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--balcony-living-guard-right
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-inner
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--bedroom-inner
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-inner--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--bedroom-inner--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-inner-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-inner-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-inner-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-inner-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-outer
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--bedroom-outer
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-outer--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--bedroom-outer--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-outer-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-outer-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-outer-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-outer-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--bedroom-primary
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-primary--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--bedroom-primary--ceiling
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-primary-door--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-primary-window--frame
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-primary-window--glass
+20:58:33 | INFO: Blender create Mesh node unit-03--bedroom-primary-window--sill
+20:58:33 | INFO: Blender create Mesh node unit-03--chajja-inner
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--chajja-inner
+20:58:33 | INFO: Blender create Mesh node unit-03--chajja-outer
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--chajja-outer
+20:58:33 | INFO: Blender create Mesh node unit-03--chajja-primary
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--chajja-primary
+20:58:33 | INFO: Blender create Mesh node unit-03--circulation
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--circulation
+20:58:33 | INFO: Blender create Mesh node unit-03--circulation--ceiling
+20:58:33 | INFO: Draco Decoder: Decode primitive unit-03--circulation--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-03--dining
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--dining
+20:58:34 | INFO: Blender create Mesh node unit-03--dining--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--dining--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-03--entry--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--kitchen
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--kitchen
+20:58:34 | INFO: Blender create Mesh node unit-03--kitchen--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--kitchen--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-03--living
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--living
+20:58:34 | INFO: Blender create Mesh node unit-03--living--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--living--ceiling
+ndices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 40 vertices, 72 indices
+DracoDecoder | Decoded 40 vertices, 72 indices
+DracoDecoder | Decoded 48 vertices, 96 indices
+DracoDecoder | Decoded 48 vertices, 96 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 164 vertices, 312 indices
+DracoDecoder | Decoded 164 vertices, 312 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 40 vertices, 72 indices
+DracoDecoder | Decoded 40 vertices, 72 indices
+DracoDecoder | Decoded 48 vertices, 96 indices
+DracoDecoder | Decoded 48 vertices, 96 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 164 vertices, 312 indices
+DracoDecoder | Decoded 164 vertices, 312 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 32 vertices, 60 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 40 vertices, 72 indices
+DracoDecoder | Decoded 40 vertices, 72 indices
+DracoDecoder | Decoded 48 vertices, 96 indices
+DracoDecoder | Decoded 48 vertices, 96 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 164 vertices, 312 indices
+DracoDecoder | Decoded 164 vertices, 312 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices, 36 indices
+DracoDecoder | Decoded 24 vertices,20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--toilet-common
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--toilet-common--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--toilet-primary
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--toilet-primary--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--toilet-upper
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-03--toilet-upper--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-kitchen
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-kitchen
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-kitchen-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-kitchen-door--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-kitchen-guard-front
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-kitchen-guard-front
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-kitchen-guard-left
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-kitchen-guard-left
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-kitchen-guard-right
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-kitchen-guard-right
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-living
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-living
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-living-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-living-door--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-living-guard-front
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-living-guard-front
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-living-guard-left
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-living-guard-left
+20:58:34 | INFO: Blender create Mesh node unit-04--balcony-living-guard-right
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--balcony-living-guard-right
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--bedroom-inner
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--bedroom-inner--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--bedroom-outer
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--bedroom-outer--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--bedroom-primary
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--bedroom-primary--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-04--chajja-inner
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--chajja-inner
+20:58:34 | INFO: Blender create Mesh node unit-04--chajja-outer
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--chajja-outer
+20:58:34 | INFO: Blender create Mesh node unit-04--chajja-primary
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--chajja-primary
+20:58:34 | INFO: Blender create Mesh node unit-04--circulation
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--circulation
+20:58:34 | INFO: Blender create Mesh node unit-04--circulation--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--circulation--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--dining
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--dining
+20:58:34 | INFO: Blender create Mesh node unit-04--dining--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--dining--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--entry--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--kitchen
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--kitchen
+20:58:34 | INFO: Blender create Mesh node unit-04--kitchen--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--kitchen--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--living
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--living
+20:58:34 | INFO: Blender create Mesh node unit-04--living--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--living--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--toilet-common
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--toilet-common--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--toilet-primary
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--toilet-primary--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--toilet-upper
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper--ceiling
+20:58:34 | INFO: Draco Decoder: Decode primitive unit-04--toilet-upper--ceiling
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper-door--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper-window--frame
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper-window--glass
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper-window--sill
+20:58:34 | INFO: Blender create Mesh node unit-01--bedroom-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--bedroom-outer--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--bedroom-inner--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--toilet-upper--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--toilet-common--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--toilet-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--kitchen--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--living--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--dining--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-01--circulation--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--bedroom-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--bedroom-outer--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--bedroom-inner--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--toilet-upper--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--toilet-common--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--toilet-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--kitchen--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--living--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--dining--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-02--circulation--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--bedroom-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--bedroom-outer--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--bedroom-inner--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-upper--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-common--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--toilet-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--kitchen--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--living--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--dining--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-03--circulation--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-outer--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--bedroom-inner--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-upper--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-common--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--toilet-primary--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--kitchen--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--living--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--dining--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node unit-04--circulation--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node passage--ceiling-fixture
+20:58:34 | INFO: Blender create Mesh node F007--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F007--geometry-1
+20:58:34 | INFO: Blender create Mesh node F013--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F013--geometry-1
+20:58:34 | INFO: Blender create Mesh node F035--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F035--geometry-1
+20:58:34 | INFO: Blender create Mesh node B009--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive B009--geometry-1
+20:58:34 | INFO: Blender create Mesh node F006--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F006--geometry-1
+20:58:34 | INFO: Blender create Mesh node F012--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F012--geometry-1
+20:58:34 | INFO: Blender create Mesh node F020--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F020--geometry-1
+20:58:34 | INFO: Blender create Mesh node F019--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F019--geometry-1
+20:58:34 | INFO: Blender create Mesh node F022--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F022--geometry-1
+20:58:34 | INFO: Blender create Mesh node F005--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F005--geometry-1
+20:58:34 | INFO: Blender create Mesh node F004--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F004--geometry-1
+20:58:34 | INFO: Blender create Mesh node F002--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F002--geometry-1
+20:58:34 | INFO: Blender create Mesh node B083--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive B083--geometry-1
+20:58:34 | INFO: Blender create Mesh node F009--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F009--geometry-1
+20:58:34 | INFO: Blender create Mesh node C043--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive C043--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive C043--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive C043--geometry-1
+20:58:34 | INFO: Blender create Mesh node B008--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive B008--geometry-1
+20:58:34 | INFO: Blender create Mesh node C040--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive C040--geometry-1
+20:58:34 | INFO: Blender create Mesh node C038--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive C038--geometry-1
+20:58:34 | INFO: Blender create Mesh node B035--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive B035--geometry-1
+20:58:34 | INFO: Blender create Mesh node B082--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive B082--geometry-1
+20:58:34 | INFO: Blender create Mesh node B014--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive B014--geometry-1
+20:58:34 | INFO: Blender create Mesh node F034--geometry-1
+20:58:34 | INFO: Draco Decoder: Decode primitive F034--geometry-1
+20:58:34 | INFO: glTF import finished in 1.73s
+C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\tools\render-room-panoramas.py:30: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  result.use_nodes = True
+C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\tools\render-room-panoramas.py:75: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:23.109  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+PANORAMA DEVICE GPU
+01:29.640  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--living.partial.jpg'
+PANORAMA unit-01--living 66.5s
+02:43.484  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\passage.partial.jpg'
+PANORAMA passage 73.9s
+03:43.500  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--balcony-kitchen.partial.jpg'
+PANORAMA unit-01--balcony-kitchen 60.0s
+05:23.578  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--balcony-living.partial.jpg'
+PANORAMA unit-01--balcony-living 100.1s
+06:54.515  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--bedroom-inner.partial.jpg'
+PANORAMA unit-01--bedroom-inner 91.0s
+09:42.890  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--bedroom-outer.partial.jpg'
+PANORAMA unit-01--bedroom-outer 168.3s
+12:27.828  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--bedroom-primary.partial.jpg'
+PANORAMA unit-01--bedroom-primary 164.9s
+15:15.672  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--circulation.partial.jpg'
+PANORAMA unit-01--circulation 167.8s
+18:03.593  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--dining.partial.jpg'
+PANORAMA unit-01--dining 167.9s
+20:50.000  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--kitchen.partial.jpg'
+PANORAMA unit-01--kitchen 166.4s
+23:36.234  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--toilet-common.partial.jpg'
+PANORAMA unit-01--toilet-common 166.2s
+26:20.140  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--toilet-primary.partial.jpg'
+PANORAMA unit-01--toilet-primary 163.9s
+29:03.422  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-01--toilet-upper.partial.jpg'
+PANORAMA unit-01--toilet-upper 163.3s
+31:45.578  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--balcony-kitchen.partial.jpg'
+PANORAMA unit-02--balcony-kitchen 162.2s
+34:22.250  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--balcony-living.partial.jpg'
+PANORAMA unit-02--balcony-living 156.7s
+37:07.047  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--bedroom-inner.partial.jpg'
+PANORAMA unit-02--bedroom-inner 164.8s
+39:52.843  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--bedroom-outer.partial.jpg'
+PANORAMA unit-02--bedroom-outer 165.8s
+42:37.765  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--bedroom-primary.partial.jpg'
+PANORAMA unit-02--bedroom-primary 164.9s
+45:23.672  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--circulation.partial.jpg'
+PANORAMA unit-02--circulation 165.9s
+48:11.172  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--dining.partial.jpg'
+PANORAMA unit-02--dining 167.5s
+50:58.500  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--kitchen.partial.jpg'
+PANORAMA unit-02--kitchen 167.3s
+53:47.422  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--living.partial.jpg'
+PANORAMA unit-02--living 169.0s
+56:31.797  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--toilet-common.partial.jpg'
+PANORAMA unit-02--toilet-common 164.3s
+59:13.937  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--toilet-primary.partial.jpg'
+PANORAMA unit-02--toilet-primary 162.1s
+01:01:59.718  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-02--toilet-upper.partial.jpg'
+PANORAMA unit-02--toilet-upper 165.8s
+01:04:39.000  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-03--balcony-kitchen.partial.jpg'
+PANORAMA unit-03--balcony-kitchen 159.3s
+01:07:14.875  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-03--balcony-living.partial.jpg'
+PANORAMA unit-03--balcony-living 155.9s
+01:09:59.703  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-03--bedroom-inner.partial.jpg'
+PANORAMA unit-03--bedroom-inner 164.8s
+01:12:43.937  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-03--bedroom-outer.partial.jpg'
+PANORAMA unit-03--bedroom-outer 164.2s
+01:15:28.906  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-03--bedroom-primary.partial.jpg'
+PANORAMA unit-03--bedroom-primary 165.0s
+01:18:53.422  render           | Saved: 'C:\Users\thang\Downloads\FREELANCE\BUILDING-3D\floor-viewer\public\panoramas\unit-03--circulation.partial.jpg'
+PANORAMA unit-03--circulation 204.5s

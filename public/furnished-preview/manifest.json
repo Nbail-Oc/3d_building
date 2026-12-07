@@ -1,0 +1,48 @@
+{
+  "room": "unit-01--bedroom-primary",
+  "environment": "../quality-review/overcast-1k.hdr",
+  "profiles": {
+    "iDay": {
+      "file": "iDay.webp",
+      "linear_range": 2.0,
+      "bytes": 148546,
+      "grade": {
+        "contrast": 1.1,
+        "gain": 0.93,
+        "tint": [
+          1.0,
+          0.99,
+          0.985
+        ]
+      }
+    },
+    "iDaylight": {
+      "file": "iDaylight.webp",
+      "linear_range": 2.0,
+      "bytes": 146198,
+      "grade": {
+        "contrast": 1.78,
+        "gain": 0.57,
+        "tint": [
+          0.72,
+          0.86,
+          1.06
+        ]
+      }
+    },
+    "iEvening": {
+      "file": "iEvening.webp",
+      "linear_range": 1.0,
+      "bytes": 150086,
+      "grade": {
+        "contrast": 1.06,
+        "gain": 0.82,
+        "tint": [
+          1.03,
+          0.83,
+          0.8
+        ]
+      }
+    }
+  }
+}

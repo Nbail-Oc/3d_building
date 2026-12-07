@@ -1,0 +1,17 @@
+Photorealistic architectural visualization, one seamless 360° × 180° equirectangular image, 2:1, 4096 × 2048.
+
+Space: Toilet (unit-03--toilet-common), toilet, 1.22 × 2.21 m, interior floor area 2.694 m². Model floor spans X=1.2192 m and Z=2.2098 m; use the supplied footprint for shaped rooms. Nominal clear height for enclosed rooms: 2.8 m.
+
+Exact footprint vertices in Three.js metres (X, Y, Z): [[18.5420387,0,-6.061167800000001],[18.5420387,0,-8.270967800000001],[19.7612387,0,-8.270967800000001],[19.7612387,0,-6.061167800000001]].
+
+Fixed eye point in the same coordinate system: 19.151639938354492, 1.6500051409006118, -7.166070222854614. Keep the horizon at mid-height, north at horizontal center, east at 75%, south at the wrap seam, and west at 25%. Include the true zenith and nadir.
+
+Images 1–4 are rough architectural references from that same eye point, facing north, east, south and west respectively. Preserve wall lengths and angles, ceiling level, posts, glazing, sills, doors, openings, and visible connections in every direction.
+
+Measured model openings (positions are at each opening's sill): [{"id":"unit-03--toilet-common-door","connects":["unit-03--circulation","unit-03--toilet-common"],"kind":"door","point":[19.312902450561523,0,-6.0011677742004395],"axis":[-0.9999999999999999,0,0],"width":0.7},{"id":"unit-03--toilet-common-window","connects":["unit-03--toilet-common","outside"],"kind":"window","point":[19.07741928100586,1.600000023841858,-8.345968246459961],"axis":[1,0,2.1338132320298988e-16],"width":0.53}].
+
+Furniture layout already checked against the floor plan: [{"id":"unit-03--toilet-common--wc","dimensions":[0.342224,0.587643,0.73917],"position":[19.05975,7.93215,0],"rotation":0},{"id":"unit-03--toilet-common--basin","dimensions":[0.541607,0.379325,0.843513],"position":[18.7767,6.44687,0],"rotation":90},{"id":"unit-03--toilet-common--mirror","dimensions":[0.479023,0.016352,0.675408],"position":[18.59522,6.44687,1.09],"rotation":90}].
+
+Existing sanitary fixtures, warm ivory porcelain, brushed brass fittings, mirror and neatly folded towels. Preserve fixture and shower clearances.
+
+Use a consistent warm contemporary palette of matte warm-white plaster, smoked oak, brushed bronze, honed ivory stone, muted olive and oatmeal textiles. Evening daylight and warm interior fixtures, soft physically plausible shadowing and subtle real material texture. Keep the floor and ceiling continuous across the wrap. No people, watermarks, lettering, extra openings, floor-plan changes, collages or image borders.

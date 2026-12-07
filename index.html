@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Floor Explorer</title><link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Floor Explorer home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="24" height="24" fill="none"><path d="M5 5h18v18H5zM5 14h9V5m0 18v-5m4-4h5" stroke="currentColor" stroke-width="1.6"/></svg></span>
+      <span>Floor Explorer</span>
+    </a>
+    <span id="project" class="project-title"></span>
+    <div id="unit-switch" class="unit-switch" role="group" aria-label="Floor view scope"></div>
+    <div class="topbar-controls">
+      <button id="label-toggle" class="label-toggle" type="button" aria-pressed="false">Labels</button>
+      <button id="pano-toggle" class="label-toggle pano-toggle" type="button" aria-pressed="false">360°</button>
+      <button id="fixture-toggle" class="label-toggle" type="button" aria-pressed="true">Lights</button>
+      <label class="lighting">Lighting <select id="lighting" disabled aria-label="Lighting preset"></select></label>
+    </div>
+  </header>
+  <main id="layout" class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Room browser">
+      <div class="heading">
+        <span class="eyebrow">FLOOR PLAN</span>
+        <h1 id="title">Explore<br>the floor</h1>
+        <p id="guide">Select a room on the model or in the list to step inside.</p>
+      </div>
+      <section class="rooms" aria-labelledby="spaces-heading">
+        <div class="section-heading"><h2 id="spaces-heading">Spaces</h2><span id="room-count"></span></div>
+        <label class="unit-label"><span class="sr-only">Filter spaces by unit</span><select id="units"></select></label>
+        <div id="room-list" class="room-list"></div>
+      </section>
+    </aside>
+    <section id="viewport" class="viewport" aria-label="Interactive floor model" aria-busy="true">
+      <canvas id="scene" tabindex="0" aria-label="3D floor. Use the room list to enter by keyboard."></canvas>
+      <span class="view-index" id="view-index"><i></i> OVERVIEW</span>
+      <div id="loading" class="loading" role="status">
+        <div class="load-card">
+          <strong id="load-title">Opening the floor</strong>
+          <span id="load-copy">Reading the plan</span>
+          <progress id="progress" aria-label="Loading 3D floor" max="100"></progress>
+          <button id="retry" type="button" hidden>Retry</button>
+        </div>
+      </div>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="menu-tools" class="menu-tools" hidden>
+        <span class="hint desktop-hint">Drag to orbit <b>·</b> Scroll to zoom</span>
+        <span class="hint touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span>
+        <button id="reset" type="button" aria-label="Reset camera" title="Reset camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9a8 8 0 1 1-.5 5m.5-5V4m0 5h5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset view</span>
+        </button>
+      </div>
+      <div id="touch-preview" class="touch-preview" hidden></div>
+      <div id="walk-hud" class="walk-hud" hidden>
+        <button id="back" type="button"><span aria-hidden="true">←</span> Back to floor</button>
+        <div class="location"><span>YOU ARE HERE</span><strong id="location"></strong><small id="location-unit"></small></div>
+        <span id="walk-label" class="walk-label" hidden></span>
+        <button id="interact" type="button" hidden><kbd>E</kbd><span>Open door</span></button>
+        <span class="pano-help"><span class="drag-copy">Drag to look around in 360°</span><span class="mouse-copy">Move the mouse to look around in 360°</span></span>
+        <span id="pano-status" class="pano-status" role="status" hidden></span>
+        <div id="walk-controls" class="walk-controls">
+          <button id="look" type="button">Capture mouse</button>
+          <button id="ceiling-toggle" type="button" aria-pressed="false">Ceiling</button>
+          <span class="desktop-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move <b>·</b> <kbd>Shift</kbd> Faster <b>·</b> <kbd>Esc</kbd> <span class="drag-copy">Back</span><span class="mouse-copy">Release mouse</span></span>
+          <span class="touch-hint">Joystick to move <b>·</b> Drag to look</span>
+        </div>
+        <div id="joystick" class="joystick" aria-hidden="true"><span></span></div>
+        <span class="crosshair" aria-hidden="true"></span>
+      </div>
+      <div id="fade" class="fade" aria-hidden="true"></div>
+      <div id="announcement" class="sr-only" aria-live="polite"></div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+

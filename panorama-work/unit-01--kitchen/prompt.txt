@@ -1,0 +1,17 @@
+Photorealistic architectural visualization, one seamless 360° × 180° equirectangular image, 2:1, 4096 × 2048.
+
+Space: Kitchen (unit-01--kitchen), kitchen, 2.44 × 2.92 m, interior floor area 7.123 m². Model floor spans X=2.4384 m and Z=2.9210 m; use the supplied footprint for shaped rooms. Nominal clear height for enclosed rooms: 2.8 m.
+
+Exact footprint vertices in Three.js metres (X, Y, Z): [[8.2284387,0,-19.6339032],[8.2284387,0,-16.7129032],[5.7900387,0,-16.7129032],[5.7900387,0,-19.6339032]].
+
+Fixed eye point in the same coordinate system: 7.00924015045166, 1.6500051409006118, -18.173399925231934. Keep the horizon at mid-height, north at horizontal center, east at 75%, south at the wrap seam, and west at 25%. Include the true zenith and nadir.
+
+Images 1–4 are rough architectural references from that same eye point, facing north, east, south and west respectively. Preserve wall lengths and angles, ceiling level, posts, glazing, sills, doors, openings, and visible connections in every direction.
+
+Measured model openings (positions are at each opening's sill): [{"id":"unit-01--kitchen-opening","connects":["unit-01--circulation","unit-01--kitchen"],"kind":"opening","point":[7.774193286895752,0,-19.69390296936035],"axis":[1,0,0],"width":0.99,"height":2.2},{"id":"unit-01--balcony-kitchen-door","connects":["unit-01--kitchen","unit-01--balcony-kitchen"],"kind":"sliding","point":[7.129032135009766,0,-16.637903213500977],"axis":[-1,0,0],"width":1.38,"height":2.15}].
+
+Furniture layout already checked against the floor plan: [{"id":"unit-01--kitchen--hob","dimensions":[0.800041,0.692084,0.872755],"position":[6.17108,17.48387,0],"rotation":90},{"id":"unit-01--kitchen--sink","dimensions":[0.800041,0.692084,1.099927],"position":[6.17108,18.3871,0],"rotation":90},{"id":"unit-01--kitchen--prep-counter-1","dimensions":[0.800041,0.692084,0.860631],"position":[7.8374,17.71319,0],"rotation":270},{"id":"unit-01--kitchen--prep-counter-2","dimensions":[0.800041,0.692084,0.860631],"position":[7.8374,18.51856,0],"rotation":270}].
+
+Integrated appliances, slim profile oak cabinetry, honed ivory mineral worktop and under-cabinet lighting. Keep all counter and appliance access clear.
+
+Use a consistent warm contemporary palette of matte warm-white plaster, smoked oak, brushed bronze, honed ivory stone, muted olive and oatmeal textiles. Evening daylight and warm interior fixtures, soft physically plausible shadowing and subtle real material texture. Keep the floor and ceiling continuous across the wrap. No people, watermarks, lettering, extra openings, floor-plan changes, collages or image borders.

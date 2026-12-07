@@ -1,0 +1,29 @@
+{
+  "projection": "equirectangular-north-centered",
+  "size": [
+    4096,
+    2048
+  ],
+  "rooms": {
+    "unit-01--living": {
+      "file": "unit-01--living.jpg",
+      "origin": [
+        12.278439998626709,
+        1.6500051409006113,
+        -19.456100463867188
+      ],
+      "name": "Living",
+      "preview": "unit-01--living-preview.webp"
+    },
+    "passage": {
+      "file": "passage.jpg",
+      "origin": [
+        14.054840087890625,
+        1.6500051409006122,
+        -12.491934776306152
+      ],
+      "name": "Passage",
+      "preview": "passage-preview.webp"
+    }
+  }
+}

@@ -1,0 +1,183 @@
+import { BoxGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { gsap } from 'gsap';
+
+export function makeOpenings(model, index, plan, duration, invalidate) {
+  const glass = new MeshStandardMaterial({
+    color: '#b4ced1', roughness: .16, metalness: .28, transparent: true,
+    opacity: .22, depthWrite: false, side: DoubleSide, envMapIntensity: 1.6,
+  });
+  const obscureGlass = glass.clone();
+  obscureGlass.opacity = .64;
+  obscureGlass.roughness = .62;
+  model.traverse(mesh => {
+    if (mesh.userData.kind === 'opening-glass') {
+      mesh.material = /toilet/.test(mesh.name) ? obscureGlass : glass;
+    }
+  });
+  const wood = new MeshStandardMaterial({color: '#74513a', roughness: .48});
+  const inset = new MeshStandardMaterial({color: '#967354', roughness: .56});
+  const metal = new MeshStandardMaterial({color: '#b29b77', metalness: .84, roughness: .26});
+  const aluminum = new MeshStandardMaterial({color: '#394543', metalness: .55, roughness: .38});
+  const parts = [];
+  function box(parent, material, w, h, d, x, y, z=0) {
+    const mesh = new Mesh(new BoxGeometry(w,h,d),material);
+    mesh.position.set(x,y,z);
+    mesh.castShadow = !material.transparent;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+  }
+  function batch(parent) {
+    const groups=new Map();
+    for(const mesh of [...parent.children]){
+      if(!mesh.isMesh)continue;
+      if(!groups.has(mesh.material))groups.set(mesh.material,[]);
+      groups.get(mesh.material).push(mesh);
+    }
+    for(const [material,meshes] of groups){
+      if(meshes.length<2)continue;
+      const geometry=mergeGeometries(meshes.map(mesh=>mesh.geometry.translate(...mesh.position)));
+      const mesh=new Mesh(geometry,material);
+      mesh.castShadow=!material.transparent;
+      mesh.receiveShadow=true;
+      for(const piece of meshes){piece.removeFromParent();piece.geometry.dispose();}
+      parent.add(mesh);
+    }
+  }
+  for (const opening of index.openings) {
+    const {axis,node,kind,position,width,height} = opening;
+    if (!axis || !['door','sliding'].includes(kind) || width<=.1 || height<=.1) continue;
+    const sliding=kind==='sliding';
+    const profile=plan.opening_assemblies?.profiles?.[kind];
+    const face=plan.opening_assemblies?.overrides?.[opening.id]?.face_m??profile?.face_m??.04;
+    const root=new Group();
+    root.rotation.y=-Math.atan2(axis.z,axis.x);
+    root.name=`${opening.id}--operable`;
+    node.add(root);
+    const leaf=new Group();
+    leaf.name=`${opening.id}--leaf`;
+    root.add(leaf);
+    const inner=width-2*face;
+    const leafHeight=height-face-.022;
+    const centerY=leafHeight/2+.017;
+    const direction=new Vector3(-axis.z,0,axis.x);
+    let origin=0,localCenter=0,travel=0,swing=0,leafWidth=inner-.016,depth=.044;
+    if(sliding){
+      for(const child of node.children){
+        if(['opening-frame','opening-glass'].includes(child.userData.kind)){
+          child.visible=false;
+          child.userData.replacedOpening=true;
+        }
+      }
+      box(root,aluminum,width,face,.105,0,height-face/2);
+      box(root,aluminum,width,.019,.105,0,.01);
+      for(const side of [-1,1])box(root,aluminum,face,height,.105,side*(width-face)/2,height/2);
+      leafWidth=inner/2+.009;
+      origin=-inner/4;
+      travel=inner/2-.015;
+      depth=.025;
+      const panel=(parent,x,z)=>{
+        const rail=.031;
+        box(parent,glass,leafWidth-rail,leafHeight-rail, .009,x,centerY,z);
+        for(const side of [-1,1]){
+          box(parent,aluminum,rail,leafHeight,depth,x+side*(leafWidth-rail)/2,centerY,z);
+          box(parent,aluminum,leafWidth,rail,depth,x,centerY+side*(leafHeight-rail)/2,z);
+        }
+      };
+      panel(root,inner/4,-.024);
+      panel(leaf,0,.024);
+      box(leaf,metal,.026,.16,.025,leafWidth/2-.062,1.01,.045);
+    } else {
+      const hinge=new Vector3();
+      if(opening.hingeAxis){
+        const [x,y]=opening.hingeAxis;
+        const angle=(opening.placement?.rotation||0)*Math.PI/180;
+        const sideX=opening.placement?.mirror?-x:x;
+        hinge.set(sideX*Math.cos(angle)-y*Math.sin(angle),0,-sideX*Math.sin(angle)-y*Math.cos(angle));
+      }
+      const side=hinge.dot(axis)>.1?1:-1;
+      origin=side*inner/2;
+      localCenter=-side*(leafWidth/2+.008);
+      const toward=index.byId.get(opening.swingRoom)?.center;
+      const swingSide=toward && toward.clone().sub(position).dot(direction)<0?-1:1;
+      swing=side*swingSide*Math.PI*.53;
+      box(leaf,wood,leafWidth,leafHeight,depth,localCenter,centerY);
+      for(const front of [-1,1]){
+        for(const offset of [-.43,.43])
+          box(leaf,inset,leafWidth-.17,.76,.005,localCenter,centerY+offset,front*.024);
+        box(leaf,metal,.118,.022,.054,-side*(leafWidth-.10),1.01,front*.038);
+      }
+    }
+    leaf.position.x=origin;
+    batch(root);
+    batch(leaf);
+    parts.push({opening,direction,leaf,origin,travel,swing,localCenter,leafWidth,depth,
+      height:leafHeight,sliding,open:false,progress:{value:0}});
+  }
+  model.updateMatrixWorld(true);
+  const forward=new Vector3(), delta=new Vector3(), point=new Vector3();
+  function target(camera,room,collider){
+    camera.getWorldDirection(forward);
+    let nearest=null,best=Infinity;
+    for(const part of parts){
+      const {opening}=part;
+      if(!opening.connects.includes(room?.id))continue;
+      point.copy(opening.position).setY(Math.min(camera.position.y,opening.position.y+opening.height-.13));
+      delta.subVectors(point,camera.position);
+      const distance=delta.length();
+      if(distance>2.35||distance>.05&&delta.dot(forward)/distance<.77||distance>=best)continue;
+      if(collider.viewDistance(camera.position,point)<distance-.14)continue;
+      nearest=part;
+      best=distance;
+    }
+    return nearest;
+  }
+  const push=new Vector3();
+  function contact(axis,direction,localX,localZ,halfWidth,halfDepth,cos,sin,radius){
+    const offsetX=localX-Math.max(-halfWidth,Math.min(halfWidth,localX));
+    const offsetZ=localZ-Math.max(-halfDepth,Math.min(halfDepth,localZ));
+    const distance=Math.hypot(offsetX,offsetZ);
+    if(distance>=radius)return null;
+    const amount=radius-distance+.002;
+    const px=distance?offsetX/distance*amount:0;
+    const pz=distance?offsetZ/distance*amount:Math.sign(localZ||1)*(amount+halfDepth-Math.abs(localZ));
+    return push.copy(axis).multiplyScalar(cos*px+sin*pz).addScaledVector(direction,-sin*px+cos*pz);
+  }
+  function* contacts(center,radius,bodyHeight){
+    for(const part of parts){
+      const {opening,direction,leaf,localCenter,leafWidth,depth,sliding,height}=part;
+      const {position,axis,width}=opening;
+      if(Math.abs(center.x-position.x)>width+radius||Math.abs(center.z-position.z)>width+radius||
+        center.y-radius>position.y+height||center.y+bodyHeight<position.y)continue;
+      const dx=center.x-position.x,dz=center.z-position.z;
+      const along=dx*axis.x+dz*axis.z;
+      const across=dx*direction.x+dz*direction.z;
+      const x=along-leaf.position.x;
+      const z=across-(sliding?.024:0);
+      const cos=Math.cos(leaf.rotation.y),sin=Math.sin(leaf.rotation.y);
+      const localX=cos*x-sin*z-localCenter,localZ=sin*x+cos*z;
+      const moving=contact(axis,direction,localX,localZ,leafWidth/2,depth/2,cos,sin,radius);
+      if(moving)yield moving;
+      else if(sliding){
+        const fixed=contact(axis,direction,along+part.origin,across+.024,leafWidth/2,depth/2,1,0,radius);
+        if(fixed)yield fixed;
+      }
+    }
+  }
+  return {
+    target,contacts,
+    toggle(part,feet){
+      if(!part||part.open&&part.opening.position.distanceTo(feet)<.4)return;
+      part.open=!part.open;
+      gsap.to(part.progress,{value:Number(part.open),duration:duration(.34),overwrite:true,
+        onUpdate(){
+          part.leaf.position.x=part.origin+part.progress.value*part.travel;
+          part.leaf.rotation.y=part.progress.value*part.swing;
+          invalidate();
+        }});
+    },
+    get states(){return parts.map(part=>({
+      id:part.opening.id,open:part.open,progress:part.progress.value,
+    }));},
+  };
+}

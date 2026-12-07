@@ -1,0 +1,18 @@
+{
+  "before": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "fps": 146.6634074798338,
+    "resolution": [
+      880,
+      605
+    ]
+  },
+  "after": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "fps": 100.51093056369875,
+    "resolution": [
+      880,
+      605
+    ]
+  }
+}

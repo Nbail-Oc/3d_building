@@ -1,0 +1,17 @@
+Photorealistic architectural visualization, one seamless 360° × 180° equirectangular image, 2:1, 4096 × 2048.
+
+Space: Balcony (unit-04--balcony-living), balcony, 3.30 × 1.50 m, interior floor area 4.948 m². Model floor spans X=3.3020 m and Z=1.4986 m; use the supplied footprint for shaped rooms. Nominal clear height for enclosed rooms: 2.8 m.
+
+Exact footprint vertices in Three.js metres (X, Y, Z): [[13.979038699999998,0,-1.2109678000000006],[13.979038699999998,0,-2.7095678000000003],[10.677038699999997,0,-2.7095678000000003],[10.677038699999997,0,-1.2109678000000006]].
+
+Fixed eye point in the same coordinate system: 12.32804012298584, 1.6500051409006122, -1.9602699875831604. Keep the horizon at mid-height, north at horizontal center, east at 75%, south at the wrap seam, and west at 25%. Include the true zenith and nadir.
+
+Images 1–4 are rough architectural references from that same eye point, facing north, east, south and west respectively. Preserve wall lengths and angles, ceiling level, posts, glazing, sills, doors, openings, and visible connections in every direction.
+
+Measured model openings (positions are at each opening's sill): [{"id":"unit-04--balcony-living-door","connects":["unit-04--living","unit-04--balcony-living"],"kind":"sliding","point":[12.161290168762207,0,-2.7095677852630615],"axis":[1,0,0],"width":1.95}].
+
+Furniture layout already checked against the floor plan: [{"id":"unit-04--balcony-living--chair-1","dimensions":[0.615014,0.538012,0.874859],"position":[11.54804,1.60097,0],"rotation":180},{"id":"unit-04--balcony-living--chair-2","dimensions":[0.615014,0.538012,0.874859],"position":[13.10804,1.60097,0],"rotation":180},{"id":"unit-04--balcony-living--table","dimensions":[0.345478,0.345478,0.358957],"position":[12.32804,1.52097,0],"rotation":180}].
+
+Outdoor-grade finishes, small lounge seating or a compact side table only where the footprint allows. Preserve railings, drainage and access.
+
+Use a consistent warm contemporary palette of matte warm-white plaster, smoked oak, brushed bronze, honed ivory stone, muted olive and oatmeal textiles. Evening daylight and warm interior fixtures, soft physically plausible shadowing and subtle real material texture. Keep the floor and ceiling continuous across the wrap. No people, watermarks, lettering, extra openings, floor-plan changes, collages or image borders.

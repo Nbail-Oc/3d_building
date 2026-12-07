@@ -1,0 +1,17 @@
+Photorealistic architectural visualization, one seamless 360° × 180° equirectangular image, 2:1, 4096 × 2048.
+
+Space: Living (unit-04--living), living, 3.35 × 5.49 m, interior floor area 18.395 m². Model floor spans X=3.3528 m and Z=5.4864 m; use the supplied footprint for shaped rooms. Nominal clear height for enclosed rooms: 2.8 m.
+
+Exact footprint vertices in Three.js metres (X, Y, Z): [[13.954838699999998,0,-2.7845677999999996],[13.9548387,0,-8.270967800000001],[10.6020387,0,-8.270967800000001],[10.602038699999998,0,-2.7845677999999996]].
+
+Fixed eye point in the same coordinate system: 12.278439998626709, 1.6500051409006118, -5.527770161628723. Keep the horizon at mid-height, north at horizontal center, east at 75%, south at the wrap seam, and west at 25%. Include the true zenith and nadir.
+
+Images 1–4 are rough architectural references from that same eye point, facing north, east, south and west respectively. Preserve wall lengths and angles, ceiling level, posts, glazing, sills, doors, openings, and visible connections in every direction.
+
+Measured model openings (positions are at each opening's sill): [{"id":"unit-04--entry","connects":["passage","unit-04--living"],"kind":"door","point":[13.45161247253418,0,-8.345968246459961],"axis":[-1,0,-2.1338132320298993e-16],"width":0.9},{"id":"unit-04--balcony-living-door","connects":["unit-04--living","unit-04--balcony-living"],"kind":"sliding","point":[12.161290168762207,0,-2.7095677852630615],"axis":[1,0,0],"width":1.95}].
+
+Furniture layout already checked against the floor plan: [{"id":"unit-04--living--sofa","dimensions":[2.836038,1.333065,0.830195],"position":[13.23331,4.73259,0],"rotation":270},{"id":"unit-04--living--media-console","dimensions":[1.200009,0.400012,0.84],"position":[10.84005,3.47457,0],"rotation":90},{"id":"unit-04--living--coffee-table","dimensions":[0.345478,0.345478,0.358957],"position":[11.85178,4.63259,0],"rotation":180},{"id":"unit-04--living--side-table","dimensions":[0.5,0.5,0.535074],"position":[13.65484,3.04457,0],"rotation":180}].
+
+Tailored sofa, appropriately scaled coffee table, low oak console, warm wool rug and restrained artwork. Keep the balcony and circulation clear.
+
+Use a consistent warm contemporary palette of matte warm-white plaster, smoked oak, brushed bronze, honed ivory stone, muted olive and oatmeal textiles. Evening daylight and warm interior fixtures, soft physically plausible shadowing and subtle real material texture. Keep the floor and ceiling continuous across the wrap. No people, watermarks, lettering, extra openings, floor-plan changes, collages or image borders.

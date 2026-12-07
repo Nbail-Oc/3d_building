@@ -1,0 +1,17 @@
+Photorealistic architectural visualization, one seamless 360° × 180° equirectangular image, 2:1, 4096 × 2048.
+
+Space: Passage (passage), passage, 2.15 m, interior floor area 17.828 m². Model floor spans X=2.1500 m and Z=8.2919 m; use the supplied footprint for shaped rooms. Nominal clear height for enclosed rooms: 2.8 m.
+
+Exact footprint vertices in Three.js metres (X, Y, Z): [[15.1298387,0,-16.6379032],[15.1298387,0,-8.3459677],[12.9798387,0,-8.3459677],[12.9798387,0,-16.6379032]].
+
+Fixed eye point in the same coordinate system: 14.054840087890625, 1.6500051409006122, -12.491934776306152. Keep the horizon at mid-height, north at horizontal center, east at 75%, south at the wrap seam, and west at 25%. Include the true zenith and nadir.
+
+Images 1–4 are rough architectural references from that same eye point, facing north, east, south and west respectively. Preserve wall lengths and angles, ceiling level, posts, glazing, sills, doors, openings, and visible connections in every direction.
+
+Measured model openings (positions are at each opening's sill): [{"id":"unit-01--entry","connects":["passage","unit-01--living"],"kind":"door","point":[13.45161247253418,0,-16.637903213500977],"axis":[-1,0,0],"width":0.9},{"id":"unit-02--entry","connects":["passage","unit-02--living"],"kind":"door","point":[14.658064842224121,0,-16.637903213500977],"axis":[1,0,0],"width":0.9},{"id":"unit-03--entry","connects":["passage","unit-03--living"],"kind":"door","point":[14.658064842224121,0,-8.345968246459961],"axis":[1,0,2.1338132320298988e-16],"width":0.9},{"id":"unit-04--entry","connects":["passage","unit-04--living"],"kind":"door","point":[13.45161247253418,0,-8.345968246459961],"axis":[-1,0,-2.1338132320298993e-16],"width":0.9},{"id":"lift-entry","connects":["passage","lift"],"kind":"lift-portal","point":[12.879838943481445,0,-14.274672508239746],"axis":[0,0,1],"width":0.91},{"id":"fire-lift-entry","connects":["passage","fire-lift"],"kind":"lift-portal","point":[15.229838371276855,0,-14.95952033996582],"axis":[0,0,0.9999999999999999],"width":1.04},{"id":"stair-east-door","connects":["passage","stair-east"],"kind":"door","point":[15.229838371276855,0,-12.955184936523438],"axis":[0,0,1],"width":1}].
+
+Furniture layout already checked against the floor plan: [].
+
+Keep the full common walking route, apartment entries and fire access clear. Use durable warm mineral finishes and understated lighting.
+
+Use a consistent warm contemporary palette of matte warm-white plaster, smoked oak, brushed bronze, honed ivory stone, muted olive and oatmeal textiles. Evening daylight and warm interior fixtures, soft physically plausible shadowing and subtle real material texture. Keep the floor and ceiling continuous across the wrap. No people, watermarks, lettering, extra openings, floor-plan changes, collages or image borders.
