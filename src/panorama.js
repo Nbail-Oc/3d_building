@@ -27,10 +27,8 @@ function makeMarkerLabel(text) {
   return tex;
 }
 
-export function makePanorama(invalidate, report, onNavigate) {
-  const rootBase = new URL(import.meta.env.BASE_URL, document.baseURI);
-  const base = new URL('panoramas/', rootBase);
-  const tourBase = new URL('tour/', rootBase);
+export function makePanorama(invalidate, report, onNavigate, onReady) {
+  const tourBase = new URL('tour-panoramas/', new URL(import.meta.env.BASE_URL, document.baseURI));
   const scene = new Scene();
   const view = new PerspectiveCamera(94, 1, .1, 12);
   scene.add(view);
@@ -95,7 +93,7 @@ export function makePanorama(invalidate, report, onNavigate) {
   const raycaster = new Raycaster();
   const centerNdc = new Vector2(0, 0);
 
-  let manifest, tourScenes, sequence = 0, roomId = null;
+  let tourScenes, sequence = 0, roomId = null;
   let vrActive = false, gazedSpot = null, gazeStart = 0, gazeTriggered = false;
 
   function clearHotspots() {
@@ -163,25 +161,21 @@ export function makePanorama(invalidate, report, onNavigate) {
     invalidate();
   }
 
-  async function show(id, compare = false) {
+  async function show(id) {
     clear();
     const current = sequence;
     report('Loading room panorama…');
     try {
-      manifest ??= fetch(new URL('manifest.json', base)).then(r => r.ok ? r.json() : { rooms: {} }).catch(() => ({ rooms: {} }));
-      tourScenes ??= fetch(new URL('scenes.json', tourBase)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-      const [{ rooms }, tour] = await Promise.all([manifest, tourScenes]);
+      tourScenes ??= fetch(new URL('scenes.json', tourBase)).then(r => {
+        if (!r.ok) throw new Error('Tour data unavailable');
+        return r.json();
+      }).catch(error => { tourScenes = null; throw error; });
+      const tour = await tourScenes;
       if (current !== sequence) return;
-      const entry = rooms[id];
       const tourEntry = tour[id];
-      const sample = compare ? entry?.sample : null;
-      let texUrl;
-      if (sample?.file) texUrl = new URL(sample.file, base);
-      else if (tourEntry?.panorama) texUrl = new URL(tourEntry.panorama, tourBase);
-      else if (entry?.file) texUrl = new URL(entry.file, base);
-      else throw new Error('Room panorama unavailable');
-
-      const texture = await loader.loadAsync(texUrl.href);
+      if (!tourEntry?.panorama) throw new Error('Room panorama unavailable');
+      const file = tourEntry.panorama.split('/').pop();
+      const texture = await loader.loadAsync(new URL(file, tourBase).href);
       if (current !== sequence) { texture.dispose(); return; }
       texture.colorSpace = SRGBColorSpace;
       texture.wrapS = RepeatWrapping;
@@ -190,11 +184,12 @@ export function makePanorama(invalidate, report, onNavigate) {
       const { width, height } = texture.image;
       material.uniforms.texel.value.set(1 / width, 1 / height);
       material.uniforms.sharpen.value = width < 2400 ? .3 : 0;
-      material.uniforms.heading.value = (sample?.heading || 0) / 360;
+      material.uniforms.heading.value = 0;
       material.uniforms.panorama.value = texture;
       roomId = id;
-      buildHotspots(tourEntry?.hotSpots || []);
-      report(sample ? sample.label : '');
+      buildHotspots(tourEntry.hotSpots || []);
+      onReady?.(tourEntry);
+      report('');
       invalidate();
     } catch {
       if (current === sequence) report('Showing the live 3D room while the photo is unavailable.');

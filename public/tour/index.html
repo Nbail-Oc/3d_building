@@ -2,28 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Floor Explorer · 360° tour</title>
-  <link rel="icon" href="../mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="vendor/pannellum.css">
-  <link rel="stylesheet" href="tour.css">
-  <script defer src="vendor/pannellum.js"></script>
-  <script defer src="tour.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const room = q.get('room');
+    location.replace('../?tour=1' + (room ? '&room=' + encodeURIComponent(room) : ''));
+  </script>
 </head>
-<body>
-  <header>
-    <h1>360° floor tour</h1>
-    <label>Location <select id="location" disabled></select></label>
-    <button id="motion" type="button" aria-pressed="false">Motion</button>
-    <button id="recenter" type="button" hidden>Recenter</button>
-    <a id="vr-link" href="../?pano=unit-01--living&vr=1">VR</a>
-    <a id="walk" href="../">Walk in 3D</a>
-    <button id="fullscreen" type="button">Fullscreen</button>
-  </header>
-  <main>
-    <div id="panorama" aria-label="Interactive room panorama"></div>
-    <p id="status" role="status">Opening the tour…</p>
-    <nav id="destinations" aria-label="Nearby rooms" hidden></nav>
-  </main>
-</body>
+<body></body>
 </html>

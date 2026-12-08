@@ -19,6 +19,20 @@ export function makeUi(plan,index,actions){
     sidebarToggle.lastElementChild.textContent=label;
   });
 
+  const walkLoc=ui('walk-location');
+  const locGroups=new Map();
+  for(const room of index.rooms){
+    const label=room.unit?`Unit ${room.unit}`:'Shared spaces';
+    if(!locGroups.has(label)){
+      const g=document.createElement('optgroup');
+      g.label=label;
+      locGroups.set(label,g);
+      walkLoc.append(g);
+    }
+    locGroups.get(label).append(new Option(room.name,room.id));
+  }
+  walkLoc.addEventListener('change',()=>actions.switchRoom?.(walkLoc.value));
+
   const units=ui('units'), list=ui('room-list'), unitSwitch=ui('unit-switch');
   units.add(new Option('All spaces',''));
   for(const key of index.groups.keys()) units.add(new Option(`Unit ${key}`,key));
@@ -126,6 +140,7 @@ export function makeUi(plan,index,actions){
     walk(room){
       ui('location').textContent=room.name;
       ui('location-unit').textContent=room.unit?`Unit ${room.unit}`:'Common floor';
+      walkLoc.value=room.id;
       ui('announcement').textContent=`Entered ${room.name}${room.unit?`, unit ${room.unit}`:''}`;
     },
     mode(mode){
@@ -133,6 +148,14 @@ export function makeUi(plan,index,actions){
       ui('layout').classList.toggle('walking',walking);
       ui('walk-hud').hidden=!walking;
       ui('menu-tools').hidden=walking;
+      ui('back').hidden=!walking;
+      ui('walk-location-wrap').hidden=!walking;
+      ui('mode-switch').hidden=!walking;
+      ui('motion-toggle').hidden=!walking;
+      if(!walking)ui('recenter-view').hidden=true;
+      ui('unit-switch').hidden=walking;
+      ui('label-toggle').hidden=walking;
+      ui('tour-toggle').hidden=walking;
       tooltip.hidden=true;touch.hidden=true;
     },
     error(message){

@@ -8,7 +8,8 @@ export function makeVr(renderer, photo, motionLook, onState, onNotice) {
   let wakeLock = null;
   let stereo = null;
 
-  if (navigator.xr?.isSessionSupported) {
+  const isMobilePhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !/Quest|Oculus|Pico|Vive/i.test(navigator.userAgent);
+  if (!isMobilePhone && navigator.xr?.isSessionSupported) {
     navigator.xr.isSessionSupported('immersive-vr')
       .then(supported => { webxrSupported = Boolean(supported); })
       .catch(() => { webxrSupported = false; });

@@ -156,12 +156,6 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
       pendingHover={room,point,until:performance.now()+150};
     }
   }
-  function roomFromPin(x,y){
-    const rect=canvas.getBoundingClientRect();
-    pointer.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);
-    ray.setFromCamera(pointer,camera);
-    return handlers.roomFromPin?.(ray);
-  }
   function leaveHover(){
     pendingHover=null;
     highlight(null);
@@ -207,8 +201,6 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
       }
     }
     if(!orbit.enabled||!isClick) return;
-    const pin=roomFromPin(event.clientX,event.clientY);
-    if(pin){handlers.enter(pin,true);return;}
     const room=hit(event.clientX,event.clientY);
     if(event.pointerType==='touch'){
       if(room&&tapped===room) handlers.enter(room);

@@ -193,7 +193,7 @@ function isArchitectureIgnored(object) {
   return false;
 }
 
-export function makeUnitIsolation(renderer, model, index, roomLabels, panoPins, duration, invalidate = () => {}) {
+export function makeUnitIsolation(renderer, model, index, roomLabels, duration, invalidate = () => {}) {
   renderer.localClippingEnabled = true;
 
   const bucketMeshes = new Map(ALL_BUCKETS.map(b => [b, []]));
@@ -323,7 +323,6 @@ export function makeUnitIsolation(renderer, model, index, roomLabels, panoPins, 
 
     applyFloorClipping(next);
     roomLabels.setUnitFilter(next);
-    panoPins?.setUnitFilter(next);
 
     const fadeSec = animate ? duration(0.38) : 0;
     if (!fadeSec) {
