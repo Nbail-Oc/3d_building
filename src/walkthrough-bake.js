@@ -30,34 +30,39 @@ function stripDoorHardware(mesh, doorBoxes) {
   }
 }
 
-function applyLightmap(material) {
+function applyLightmap(material, zone = '') {
   if (!material.emissiveMap) return;
-  const isPlaster = applyPlasterToMaterial(material);
+  const plasterRes = applyPlasterToMaterial(material, zone);
+  const wallConfig = plasterRes && typeof plasterRes === 'object' ? plasterRes : null;
+  const isCeiling = /ceiling/i.test(material.name || '');
   for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
-    if (texture) texture.anisotropy = 2;
+    if (texture) texture.anisotropy = wallConfig ? 4 : 2;
   }
   const fixture = /opal/i.test(material.name);
   material.onBeforeCompile = shader => {
-    if (isPlaster) injectWorldPlasterUvs(shader);
+    if (plasterRes) injectWorldPlasterUvs(shader, wallConfig);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <emissivemap_fragment>', `
         vec3 rawBake = texture2D(emissiveMap, vEmissiveMapUv).rgb * 4.0;
         float bakeLum = dot(rawBake, vec3(0.299, 0.587, 0.114));
-        vec3 bakedIrradiance = mix(rawBake, vec3(bakeLum), smoothstep(0.65, 0.08, bakeLum) * 0.45);
-        bakedIrradiance = max(bakedIrradiance, vec3(0.085));
-        totalEmissiveRadiance = ${fixture ? 'vec3(0.45, 0.34, 0.19)' : 'vec3(0.0)'};
+        vec3 bakedIrradiance = mix(rawBake, vec3(bakeLum), smoothstep(0.65, 0.08, bakeLum) * 0.20);
+        ${isCeiling ? 'bakedIrradiance = max(bakedIrradiance * 1.42, vec3(0.40));' : 'bakedIrradiance = max(bakedIrradiance, vec3(0.155));'}
+        totalEmissiveRadiance = ${fixture ? 'vec3(0.55, 0.42, 0.24)' : 'vec3(0.0)'};
       `)
       .replace('vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;',
         `#ifdef USE_AOMAP
-          bakedIrradiance *= mix(1.0, ambientOcclusion, 0.42);
+          bakedIrradiance *= mix(1.0, ambientOcclusion, 0.36);
         #endif
-        vec3 bakedDiffuse = diffuseColor.rgb * (bakedIrradiance * 1.85 + vec3(0.055, 0.052, 0.048));
-        vec3 totalDiffuse = mix(bakedDiffuse, reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, 0.26);`)
+        vec3 bakedDiffuse = diffuseColor.rgb * (bakedIrradiance * 2.10 + vec3(0.105, 0.098, 0.090));
+        vec3 totalDiffuse = mix(bakedDiffuse, reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, 0.28);`)
       .replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;',
         'vec3 totalSpecular = reflectedLight.directSpecular * 0.42 + reflectedLight.indirectSpecular * 0.90;');
   };
   material.customProgramCacheKey = () =>
-    fixture ? 'walk-lightmap-fixture-v2' : isPlaster ? 'walk-lightmap-plaster-v2' : 'walk-lightmap-v2';
+    fixture ? 'walk-lightmap-fixture-v2'
+      : wallConfig ? `walk-lightmap-wall-${wallConfig.unitId}-v2`
+      : isCeiling ? 'walk-lightmap-ceiling-v2'
+      : plasterRes ? 'walk-lightmap-plaster-v2' : 'walk-lightmap-v2';
 }
 
 export function makeWalkthroughBake(scene, camera, detail, invalidate) {
@@ -76,7 +81,7 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
       if (/door-panel/i.test(name)) {
         object.visible = false;
         object.userData.doorsCleaned = true;
-      } else if (/door-wood|Scandinavian metal/i.test(name)) {
+      } else if (/door-wood|frame-painted-timber|Scandinavian metal/i.test(name)) {
         stripDoorHardware(object, doorBoxes);
         object.userData.doorsCleaned = true;
       }
@@ -107,7 +112,7 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
           if (sources.has(map.image)) map.source = sources.get(map.image);
           else sources.set(map.image, map.source);
         }
-        applyLightmap(material);
+        applyLightmap(material, zone);
       } else material.toneMapped = false;
     });
     cleanDoors(root);
@@ -139,7 +144,7 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
       if (!object.isMesh) return;
       resources.add(object.geometry);
       resources.add(object.material);
-      for (const value of Object.values(object.material)) if (value?.isTexture) resources.add(value);
+      for (const value of Object.values(object.material)) if (value?.isTexture && !value.userData?.shared) resources.add(value);
     });
     for (const resource of resources) resource.dispose();
   }

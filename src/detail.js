@@ -37,7 +37,7 @@ export function makeDetail(model) {
   const living=new Color('#ede9e1'), bedroom=new Color('#e7dfd0'), ceiling=new Color('#f5f4f0');
   function material(surface) {
     if(materials.has(surface))return materials.get(surface);
-    if(/^wall_.*(bedroom|living|dining)|^ceiling/.test(surface.name)){
+    if(!surface.userData?.unitWallDesign && /^wall_.*(bedroom|living|dining)|^ceiling/.test(surface.name)){
       const tint=surface.name.startsWith('ceiling')?ceiling:surface.name.includes('bedroom')?bedroom:living;
       surface.color?.multiply(tint);
     }
@@ -47,10 +47,16 @@ export function makeDetail(model) {
     }
     if(surface.map)surface.map.anisotropy=4;
     const proxy=new MeshLambertMaterial({
-      color:surface.color||0xffffff,map:smallMap(surface.map),side:surface.side,
+      color:surface.color||0xffffff,
+      map:surface.userData?.unitWallDesign?surface.map:smallMap(surface.map),
+      side:surface.side,
       opacity:surface.opacity,transparent:surface.transparent,alphaTest:surface.alphaTest,
       depthWrite:surface.depthWrite,vertexColors:surface.vertexColors,
     });
+    if(surface.userData?.unitWallDesign&&surface.onBeforeCompile){
+      proxy.onBeforeCompile=surface.onBeforeCompile;
+      proxy.customProgramCacheKey=surface.customProgramCacheKey;
+    }
     materials.set(surface,proxy);
     return proxy;
   }

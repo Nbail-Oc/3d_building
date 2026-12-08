@@ -1,0 +1,278 @@
+/* ==========================================================================
+   AURELIA RESIDENCES — STAGE 3A 3D NEIGHBOURHOOD PREVIEW STYLES
+   ========================================================================== */
+
+.neighbourhood-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  background-color: var(--color-obsidian);
+  color: var(--color-ivory);
+}
+
+.neighbourhood-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.neighbourhood-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* ==========================================================================
+   TOP MINIMAL ARCHITECTURAL HUD
+   ========================================================================== */
+
+.neighbourhood-hud-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.05rem clamp(1.25rem, 3.5vw, 2.75rem);
+  background: linear-gradient(
+    to bottom,
+    rgba(19, 25, 23, 0.86) 0%,
+    rgba(19, 25, 23, 0.52) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.neighbourhood-brand,
+.neighbourhood-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: auto;
+}
+
+.neighbourhood-wordmark-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.neighbourhood-wordmark {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  color: var(--color-ivory);
+  line-height: 1;
+}
+
+.neighbourhood-submark {
+  font-family: var(--font-sans);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--color-champagne);
+  line-height: 1;
+}
+
+.neighbourhood-divider {
+  width: 1px;
+  height: 26px;
+  background-color: rgba(244, 233, 213, 0.22);
+}
+
+.neighbourhood-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--color-ivory-muted);
+}
+
+.neighbourhood-actions {
+  gap: 0.65rem;
+}
+
+.neighbourhood-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.58rem 0.95rem;
+  border: 1px solid rgba(244, 233, 213, 0.28);
+  background-color: rgba(19, 25, 23, 0.72);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    border-color 0.28s var(--ease-architectural),
+    background-color 0.28s var(--ease-architectural),
+    color 0.28s var(--ease-architectural);
+}
+
+.neighbourhood-btn:hover:not(:disabled) {
+  border-color: var(--color-ivory);
+  background-color: rgba(19, 25, 23, 0.92);
+}
+
+.neighbourhood-btn--gold {
+  border-color: rgba(230, 193, 124, 0.62);
+  color: var(--color-champagne);
+}
+
+.neighbourhood-btn--gold:hover:not(:disabled) {
+  background-color: var(--color-champagne);
+  border-color: var(--color-champagne);
+  color: var(--color-obsidian);
+}
+
+.neighbourhood-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   BOTTOM CAMERA INTERACTION HINT
+   ========================================================================== */
+
+.neighbourhood-controls-hint {
+  position: fixed;
+  left: clamp(1.25rem, 3.5vw, 2.75rem);
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  z-index: 20;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.85rem;
+  background-color: rgba(19, 25, 23, 0.78);
+  border: 1px solid rgba(230, 193, 124, 0.28);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ivory-muted);
+}
+
+.neighbourhood-hint-icon {
+  color: var(--color-champagne);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   LOADING STATE & WEBGL FALLBACK
+   ========================================================================== */
+
+.neighbourhood-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-obsidian);
+}
+
+.neighbourhood-loading__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.neighbourhood-loading__bar {
+  margin-top: 0.65rem;
+  width: 180px;
+  height: 1px;
+  background-color: rgba(244, 233, 213, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+
+.neighbourhood-loading__pulse {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background-color: var(--color-champagne);
+  animation: neighbourhoodPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes neighbourhoodPulse {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+.neighbourhood-fallback {
+  position: relative;
+  z-index: 15;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.neighbourhood-fallback__eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  color: var(--color-champagne);
+}
+
+.neighbourhood-fallback__heading {
+  margin: 0;
+  max-width: 520px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 400;
+  color: var(--color-ivory);
+}
+
+.neighbourhood-fallback__copy {
+  margin: 0 0 0.5rem;
+  max-width: 460px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-grey);
+}
+
+@media (max-width: 760px) {
+  .neighbourhood-hud-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .neighbourhood-divider,
+  .neighbourhood-title {
+    display: none;
+  }
+
+  .neighbourhood-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .neighbourhood-btn {
+    padding: 0.5rem 0.78rem;
+    font-size: 0.625rem;
+  }
+}

@@ -1,0 +1,78 @@
+:root {
+  --color-obsidian: #131917;
+  --color-obsidian-deep: #0c100f;
+  --color-champagne: #e6c17c;
+  --color-champagne-soft: rgba(230, 193, 124, 0.35);
+  --color-champagne-hairline: rgba(230, 193, 124, 0.24);
+  --color-ivory: #f4e9d5;
+  --color-ivory-muted: rgba(244, 233, 213, 0.78);
+  --color-forest: #465b48;
+  --color-grey: #a3a39d;
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-height: 76px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  background-color: var(--color-obsidian);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
+}
+
+button,
+a {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 1px solid var(--color-champagne);
+  outline-offset: 4px;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  background-color: var(--color-obsidian);
+  transition: opacity 320ms ease-out;
+}
+
+.app-shell.is-explorer-open {
+  opacity: 0.12;
+  pointer-events: none;
+}

@@ -21,16 +21,17 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   const offset=new Vector3(), homeTarget=new Vector3(), homeCamera=new Vector3();
   const targetAnchor=new Vector3(), cameraAnchor=new Vector3(), panLimit=new Vector3(), panMin=new Vector3();
   const right=new Vector3(),up=new Vector3(),worldUp=new Vector3(0,1,0);
+  const baseFov=camera.fov, fovState={value:baseFov}, unitCenter=new Vector3(), hoverBearing=new Vector3();
   const ray=new Raycaster(), pointer=new Vector2(), projected=new Vector3();
   const tint=new Color('#94b89d');
   const originals=new Map();
   let highlighted,hoverBase,animation,moved=false,press=null,gesture=false,tapped=null;
   let hoverCooldown=0, pointerCount=0, animationStart=0, pendingHover=null;
 
-  function frameDistance(box, target, bearing, margin){
+  function frameDistance(box, target, bearing, margin, fov=baseFov){
     right.crossVectors(worldUp,bearing).normalize();
     up.crossVectors(bearing,right);
-    const halfAngle=Math.tan(Math.PI*camera.fov/360);
+    const halfAngle=Math.tan(Math.PI*fov/360);
     let distance=0;
     for(const x of [box.min.x,box.max.x])
       for(const y of [box.min.y,box.max.y])
@@ -62,6 +63,8 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
       animation=null;
       hoverBase=null;
       highlight(null);
+      camera.fov=baseFov;
+      camera.updateProjectionMatrix();
       camera.position.copy(homeCamera);
       orbit.target.copy(homeTarget);
       orbit.update();
@@ -74,23 +77,44 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   function fit(immediate=true){
     focusBounds(activeBounds,immediate,activeZoom);
   }
+  function syncOrbit(){
+    const damp=orbit.enableDamping;
+    orbit.enableDamping=false;
+    orbit.update();
+    orbit.enableDamping=damp;
+  }
 
-  function tween(position,target,dur=duration(.42),ease='power2.out',onComplete){
+  function tween(position,target,dur=duration(.42),ease='power2.out',onComplete,targetFov=baseFov){
     animation?.kill();
     animation=null;
     if(!dur){
       camera.position.copy(position);
       orbit.target.copy(target);
+      if(camera.fov!==targetFov){camera.fov=targetFov;camera.updateProjectionMatrix();}
+      syncOrbit();
+      handlers.invalidate?.();
       onComplete?.();
       return;
     }
+    fovState.value=camera.fov;
     animationStart=0;
-    animation=gsap.timeline({paused:true,defaults:{duration:dur,ease},onComplete(){
-      animation=null;
-      onComplete?.();
-    }});
+    animation=gsap.timeline({paused:true,defaults:{duration:dur,ease},
+      onUpdate(){
+        camera.lookAt(orbit.target);
+        if(Math.abs(camera.fov-fovState.value)>1e-4){
+          camera.fov=fovState.value;
+          camera.updateProjectionMatrix();
+        }
+        handlers.invalidate?.();
+      },
+      onComplete(){
+        animation=null;
+        syncOrbit();
+        onComplete?.();
+      }});
     animation.to(camera.position,{x:position.x,y:position.y,z:position.z},0);
     animation.to(orbit.target,{x:target.x,y:target.y,z:target.z},0);
+    animation.to(fovState,{value:targetFov},0);
   }
   function clearTint(){
     for(const [mesh,material] of originals){
@@ -99,33 +123,66 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
     }
     originals.clear();
   }
+  function tintMesh(mesh, tintAmount, emissiveAmount){
+    originals.set(mesh,mesh.material);
+    const clone=source=>{
+      const m=source.clone();
+      m.color?.lerp(tint,tintAmount);
+      m.emissive?.set('#497659');
+      if('emissiveIntensity' in m) m.emissiveIntensity=emissiveAmount;
+      return m;
+    };
+    mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material);
+  }
   function highlight(room, point, touch=false){
     if(room===highlighted) {
       if(room && !touch) handlers.tooltip(room,point);
       return;
     }
+    const prevUnit=highlighted?.unit;
     clearTint();
     highlighted=room;
     if(room){
-      for(const mesh of room.meshes){
-        originals.set(mesh,mesh.material);
-        const clone=source=>{
-          const m=source.clone();
-          m.color?.lerp(tint,.43);
-          m.emissive?.set('#497659');
-          if('emissiveIntensity' in m) m.emissiveIntensity=.13;
-          return m;
-        };
-        mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material);
+      if(room.unit){
+        for(const sibling of index.rooms){
+          if(sibling!==room && sibling.unit===room.unit){
+            for(const mesh of sibling.meshes) tintMesh(mesh,.15,.055);
+          }
+        }
       }
-      if(!hoverBase) hoverBase={camera:camera.position.clone(),target:orbit.target.clone()};
-      targetAnchor.copy(hoverBase.target).lerp(room.center,touch?.26:.074);
-      targetAnchor.y=hoverBase.target.y;
+      for(const mesh of room.meshes) tintMesh(mesh,.45,.15);
+      const hadBase=Boolean(hoverBase);
+      if(!hoverBase) hoverBase={camera:camera.position.clone(),target:orbit.target.clone(),fov:camera.fov};
       offset.subVectors(hoverBase.camera,hoverBase.target);
-      cameraAnchor.copy(targetAnchor).addScaledVector(offset,touch?.74:.95);
-      tween(cameraAnchor,targetAnchor,duration(touch?.44:.42),'sine.inOut');
+      const baseDist=offset.length();
+      const bearing=hoverBearing.copy(offset).normalize();
+      const targetFov=touch?baseFov-2.5:baseFov-4;
+      const unitBox=room.unit?handlers.getUnitBounds?.(room.unit):null;
+      let framedDist=baseDist*(touch?.70:.62);
+      if(unitBox){
+        unitBox.getCenter(unitCenter);
+        unitCenter.y=hoverBase.target.y;
+        const unitDist=frameDistance(unitBox,unitCenter,bearing,1.06,targetFov);
+        if(unitDist<baseDist*.88){
+          targetAnchor.copy(unitCenter).lerp(room.center,.10);
+          targetAnchor.y=hoverBase.target.y;
+          framedDist=frameDistance(unitBox,targetAnchor,bearing,1.06,targetFov);
+        } else {
+          targetAnchor.copy(hoverBase.target).lerp(room.center,.55);
+          targetAnchor.y=hoverBase.target.y;
+          framedDist=baseDist*(touch?.70:.74);
+        }
+      } else {
+        targetAnchor.copy(hoverBase.target).lerp(room.center,.60);
+        targetAnchor.y=hoverBase.target.y;
+      }
+      framedDist=Math.max(orbit.minDistance,Math.min(framedDist,orbit.maxDistance));
+      cameraAnchor.copy(targetAnchor).addScaledVector(bearing,framedDist);
+      const sameUnit=hadBase && prevUnit && prevUnit===room.unit;
+      tween(cameraAnchor,targetAnchor,duration(sameUnit?.55:touch?.85:.95),sameUnit?'power2.out':'power3.out',undefined,targetFov);
     } else if(hoverBase){
-      tween(hoverBase.camera,hoverBase.target,duration(.42),'sine.inOut',()=>{hoverBase=null;});
+      const returnPose=hoverBase;
+      tween(returnPose.camera,returnPose.target,duration(.85),'power2.inOut',()=>{hoverBase=null;},returnPose.fov);
     }
     handlers.select(room,touch);
     handlers.tooltip(touch?null:room,point);
@@ -151,7 +208,7 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
     } else if(pendingHover&&pendingHover.room===room){
       pendingHover.point=point;
     } else {
-      pendingHover={room,point,until:performance.now()+150};
+      pendingHover={room,point,until:performance.now()+(room?160:220)};
     }
   }
   function leaveHover(){
@@ -233,6 +290,7 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
     if(animation){
       if(!animationStart)animationStart=now;
       animation.totalTime((now-animationStart)/1000,false);
+      return;
     }
     orbit.update();
     if(hoverBase)return;
@@ -243,8 +301,8 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   }
   return {
     fit,focusBounds,step,orbit,highlight,clearHover:()=>{pendingHover=null;highlight(null);},
-    reset:()=>{pendingHover=null;tapped=null;handlers.touchPreview(null);highlight(null);hoverBase=null;tween(homeCamera,homeTarget);},
-    pause:()=>{pendingHover=null;animation?.kill();animation=null;hoverBase=null;highlight(null);tapped=null;orbit.enabled=false;},
+    reset:()=>{pendingHover=null;tapped=null;handlers.touchPreview(null);highlight(null);hoverBase=null;tween(homeCamera,homeTarget,duration(.58),'power2.inOut',undefined,baseFov);},
+    pause:()=>{pendingHover=null;animation?.kill();animation=null;hoverBase=null;highlight(null);tapped=null;camera.fov=baseFov;camera.updateProjectionMatrix();orbit.enabled=false;},
     resume:()=>{orbit.enabled=true;fit();},
     screenPoint(room){
       projected.copy(room.center);projected.y=room.bound.max.y+.015;projected.project(camera);

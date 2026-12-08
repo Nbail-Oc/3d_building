@@ -1,0 +1,31 @@
+/* Subtle CSS-level hover & reduced-motion safeguards complementing GSAP */
+
+.hero-btn svg {
+  transition: transform 0.35s var(--ease-architectural);
+}
+
+.hero-btn--primary:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.intro-controls__skip svg {
+  transition: transform 0.35s var(--ease-architectural);
+}
+
+.intro-controls__skip:hover svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .hero-btn--primary:hover svg,
+  .intro-controls__skip:hover svg {
+    transform: none;
+  }
+}

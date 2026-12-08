@@ -1,9 +1,17 @@
 import { BoxGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
 import { radius as playerRadius, bodyHeight as playerHeight } from './collision.js';
 
-export function makeOpenings(model, index, plan, duration, invalidate) {
+export async function makeOpenings(model, index, plan, duration, invalidate) {
+  const doorGltf = await new GLTFLoader().loadAsync(new URL('models/door.glb', new URL(import.meta.env.BASE_URL, document.baseURI)).href);
+  const frameSrc = doorGltf.scene.getObjectByName('DoorFrame');
+  const leafSrc = doorGltf.scene.getObjectByName('Door');
+  leafSrc.removeFromParent();
+  frameSrc.geometry.translate(0, 0, 0.0133);
+  leafSrc.geometry.translate(0, 0, 0.017);
+  for (const child of leafSrc.children) child.position.z += 0.017;
   const glass = new MeshStandardMaterial({
     color: '#b4ced1', roughness: .16, metalness: .28, transparent: true,
     opacity: .22, depthWrite: false, side: DoubleSide, envMapIntensity: 1.6,
@@ -16,9 +24,9 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
       mesh.material = /toilet/.test(mesh.name) ? obscureGlass : glass;
     }
   });
-  const wood = new MeshStandardMaterial({color: '#74513a', roughness: .48});
-  const inset = new MeshStandardMaterial({color: '#967354', roughness: .56});
-  const metal = new MeshStandardMaterial({color: '#b29b77', metalness: .84, roughness: .26});
+  const wood = new MeshStandardMaterial({color: '#825c40', roughness: .46});
+  const frameWood = new MeshStandardMaterial({color: '#6b4933', roughness: .48});
+  const metal = new MeshStandardMaterial({color: '#b59e7a', metalness: .84, roughness: .26});
   const aluminum = new MeshStandardMaterial({color: '#394543', metalness: .55, roughness: .38});
   const parts = [];
   const byRoom = new Map();
@@ -93,6 +101,18 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
       panel(leaf,0,.024);
       box(leaf,metal,.026,.16,.025,leafWidth/2-.062,1.01,.045);
     } else {
+      for(const child of node.children){
+        if(child.userData.kind==='opening-frame'){
+          child.visible=false;
+          child.userData.replacedOpening=true;
+        }
+      }
+      const frame=frameSrc.clone();
+      frame.material=frameWood;
+      frame.scale.set(width,height/2.1,((profile?.depth_m??.112)+.012)/.08);
+      frame.castShadow=true;
+      frame.receiveShadow=true;
+      root.add(frame);
       const hinge=new Vector3();
       if(opening.hingeAxis){
         const [x,y]=opening.hingeAxis;
@@ -101,23 +121,38 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
         hinge.set(sideX*Math.cos(angle)-y*Math.sin(angle),0,-sideX*Math.sin(angle)-y*Math.cos(angle));
       }
       const side=hinge.dot(axis)>.1?1:-1;
-      origin=side*inner/2;
-      localCenter=-side*(leafWidth/2+.008);
+      const frameInner=width*.836;
+      leafWidth=frameInner;
+      depth=.034;
+      origin=side*frameInner/2;
+      localCenter=-side*(leafWidth/2);
+      const doorHeight=height*(2.01/2.1);
       const toward=index.byId.get(opening.swingRoom)?.center;
       const swingSide=toward && toward.clone().sub(position).dot(direction)<0?-1:1;
       swing=side*swingSide*Math.PI*.53;
-      box(leaf,wood,leafWidth,leafHeight,depth,localCenter,centerY);
-      for(const front of [-1,1]){
-        for(const offset of [-.43,.43])
-          box(leaf,inset,leafWidth-.17,.76,.005,localCenter,centerY+offset,front*.024);
-        box(leaf,metal,.118,.022,.054,-side*(leafWidth-.10),1.01,front*.038);
+      const door=leafSrc.clone(true);
+      const sx=leafWidth/.836, sy=doorHeight/2.01;
+      door.material=wood;
+      door.castShadow=true;
+      door.receiveShadow=true;
+      door.scale.set(sx,sy,1);
+      door.position.set(0,1.05*(height/2.1),0);
+      for(const handle of door.children){
+        handle.material=metal;
+        handle.castShadow=true;
+        handle.receiveShadow=true;
+        handle.scale.set(1/sx,1/sy,1);
+        handle.position.x=-.836+.072/sx;
       }
+      const pivot=new Group();
+      if(side<0)pivot.rotation.y=Math.PI;
+      pivot.add(door);
+      leaf.add(pivot);
     }
     leaf.position.x=origin;
-    batch(root);
-    batch(leaf);
+    if(sliding){batch(root);batch(leaf);}
     const part={opening,direction,leaf,origin,travel,swing,localCenter,leafWidth,depth,
-      height:leafHeight,sliding,open:false,progress:{value:0},animation:null};
+      height:sliding?leafHeight:height*(2.01/2.1),sliding,open:false,progress:{value:0},animation:null};
     parts.push(part);
     for(const room of opening.connects){
       if(!byRoom.has(room))byRoom.set(room,[]);

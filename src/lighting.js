@@ -12,11 +12,11 @@ export function makeLighting(scene, renderer, bounds) {
   return {
     update(mode) {
       const overview = mode === 'menu';
-      sky.intensity = overview ? 0.72 : 0.48;
-      sun.intensity = overview ? 1.15 : 0.45;
-      scene.environmentIntensity = overview ? 0.38 : 0.52;
+      sky.intensity = overview ? 0.92 : 0.74;
+      sun.intensity = overview ? 1.32 : 0.72;
+      scene.environmentIntensity = overview ? 0.48 : 0.68;
       scene.background.set('#dce4dc');
-      renderer.toneMappingExposure = overview ? 0.88 : 1.24;
+      renderer.toneMappingExposure = overview ? 1.04 : 1.46;
     },
   };
 }

@@ -128,9 +128,17 @@ export function makePanorama(invalidate, report, onNavigate, onReady) {
       holder.position.copy(pos);
       holder.lookAt(0, 0, 0);
 
+      const ring = new Mesh(
+        new CircleGeometry(0.3, 24),
+        new MeshBasicMaterial({ color: 0x1f3b2c, transparent: true, opacity: 0.9, depthTest: false })
+      );
+      ring.renderOrder = 4;
+      ring.userData.sceneId = spot.sceneId;
+      holder.add(ring);
+
       const disc = new Mesh(
-        new CircleGeometry(0.26, 24),
-        new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false })
+        new CircleGeometry(0.22, 24),
+        new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false })
       );
       disc.renderOrder = 5;
       disc.userData.sceneId = spot.sceneId;
@@ -144,11 +152,12 @@ export function makePanorama(invalidate, report, onNavigate, onReady) {
       );
       pill.position.set(0, 0.38, 0);
       pill.renderOrder = 6;
+      pill.userData.sceneId = spot.sceneId;
       holder.add(pill);
 
       hotspotGroup.add(holder);
     }
-    hotspotGroup.visible = vrActive;
+    hotspotGroup.visible = Boolean(roomId);
   }
 
   function clear() {
@@ -230,13 +239,25 @@ export function makePanorama(invalidate, report, onNavigate, onReady) {
     }
   }
 
+  function spotAt(clientX, clientY, domElement) {
+    if (!roomId || !hotspotGroup.visible || !domElement) return null;
+    const rect = domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    centerNdc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    view.updateMatrixWorld();
+    raycaster.setFromCamera(centerNdc, view);
+    const hits = raycaster.intersectObjects(hotspotGroup.children, true);
+    centerNdc.set(0, 0);
+    return hits.find(h => h.object.userData.sceneId)?.object.userData.sceneId || null;
+  }
+
   return {
-    show, clear, scene, view, stepGaze, selectGazed,
+    show, clear, scene, view, stepGaze, selectGazed, spotAt,
     get roomId() { return roomId; },
     setVrMode(enabled) {
       vrActive = enabled;
       reticle.visible = enabled;
-      hotspotGroup.visible = enabled;
+      hotspotGroup.visible = Boolean(roomId);
       if (!enabled) {
         gazedSpot = null;
         gazeRing.visible = false;

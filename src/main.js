@@ -6,7 +6,7 @@ import { gsap } from 'gsap';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { loadFloor } from './loader.js';
 import { buildSpawn, indexFloor, project } from './plan.js';
-import { makePartitionWallMaterial } from './plaster.js';
+import { applyOverviewWallThemes, makePartitionWallMaterial, setPlasterInvalidate } from './plaster.js';
 import { makeCollision } from './collision.js';
 import { makeMenu } from './menu.js';
 import { makeWalk } from './first-person.js';
@@ -63,6 +63,7 @@ async function boot(){
   const scene=new Scene();
   scene.background=new Color('#dce4dc');
   let dirty=true;
+  setPlasterInvalidate(()=>{dirty=true;});
   const walkCamera=new PerspectiveCamera(63,1,.035,115);
   const bake=makeWalkthroughBake(scene,walkCamera,query.get('detail')!=='0',()=>{dirty=true;});
   const directRoomId=query.get('room');
@@ -89,13 +90,12 @@ async function boot(){
   }
   prepareUnitMeshes(model);
   {
-    const wallMaterial=makePartitionWallMaterial();
     const wallHeight=2.80, wallThickness=.15;
     for(const placement of plan.placements||[]){
       const unitId=placement.unit_id||placement.id;
       const a=project([-3.3778,9.7823677],placement), b=project([-3.3778,8.2286516],placement);
       const length=a.distanceTo(b);
-      const partition=new Mesh(new BoxGeometry(length,wallHeight,wallThickness),wallMaterial);
+      const partition=new Mesh(new BoxGeometry(length,wallHeight,wallThickness),makePartitionWallMaterial(unitId));
       partition.name=`${unitId}--living-bedroom-partition`;
       partition.userData.unitBucket=unitId;
       partition.userData.wallCollider=true;
@@ -112,7 +112,7 @@ async function boot(){
   const bounds=new Box3().setFromObject(model);
   const index=indexFloor(plan,model);
   if(bounds.isEmpty()||!index.rooms.length) throw new Error('No room IDs in the plan could be matched to floor meshes.');
-  const operable=makeOpenings(model,index,plan,motion,()=>{dirty=true;});
+  const operable=await makeOpenings(model,index,plan,motion,()=>{dirty=true;});
   const collider=makeCollision(model,index,operable);
   if(query.get('furnished')!=='off')furnishDetails(model,index,plan,collider);
   const smallDetails=[];
@@ -132,6 +132,7 @@ async function boot(){
     opening.connects.includes(room.id)&&['window','sliding'].includes(opening.kind))]));
   const roomLabels=makeRoomLabels(scene,renderer,index);
   const isolation=makeUnitIsolation(renderer,model,index,roomLabels,motion,()=>{dirty=true;});
+  applyOverviewWallThemes(model);
   const detail=makeDetail(model);
   let mode='menu',transitioning=false,last=0,focusRoom=null,returnFocus=null,labelsVisible=true,tourArmed=query.get('tour')==='1';
   let queuedEntry;
@@ -194,6 +195,25 @@ async function boot(){
     }
     renderDestinations(entry?.hotSpots||[]);
   });
+  let panoPress=null;
+  canvas.addEventListener('pointerdown',event=>{
+    if(mode==='walk'&&panorama&&!vr?.active&&(event.pointerType!=='mouse'||event.button===0))
+      panoPress={id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if(mode==='walk'&&panorama&&!vr?.active&&!event.buttons)
+      canvas.style.cursor=photo.spotAt(event.clientX,event.clientY,canvas)?'pointer':'';
+    else if(canvas.style.cursor)canvas.style.cursor='';
+  });
+  canvas.addEventListener('pointerup',event=>{
+    const press=panoPress;
+    panoPress=null;
+    if(!press||press.id!==event.pointerId||mode!=='walk'||!panorama||vr?.active)return;
+    if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>10)return;
+    const nextId=photo.spotAt(event.clientX,event.clientY,canvas);
+    if(nextId)switchRoom(nextId);
+  });
+  canvas.addEventListener('pointercancel',()=>panoPress=null);
   let ceilingVisible=plan.viewer?.first_person_ceiling??true;
   let menu=null;
   function focusUnit(unitId, animate=true){
@@ -217,6 +237,8 @@ async function boot(){
     dirty=true;
   }
   menu=makeMenu(menuCamera,canvas,index,bounds,{...display,enter,
+    getUnitBounds:unit=>isolation.getUnitBounds(index.groups.get(unit)),
+    invalidate:()=>{dirty=true;},
     select(room,touch){display.select(room,touch);dirty=true;}},motion);
   const motionLook=makeMotionLook(walkCamera, message=>{
     const status=ui('pano-status');
@@ -355,6 +377,8 @@ async function boot(){
     ui('walk-hud').classList.toggle('panorama',value);
     if(value&&focusRoom)photo.show(focusRoom.id);
     else {
+      panoPress=null;
+      canvas.style.cursor='';
       photo.clear();
       renderDestinations([]);
     }
@@ -613,6 +637,16 @@ async function boot(){
     };
   }
   canvas.dataset.ready='true';
+  const fromFloor=query.get('fromFloor');
+  const landingHref=`./?skipIntro=1${fromFloor?`&floor=${encodeURIComponent(fromFloor)}`:''}`;
+  if(ui('brand-home'))ui('brand-home').href=landingHref;
+  if(ui('overview-home'))ui('overview-home').href=landingHref;
+  const unitKey=query.get('unit')?.replace(/^unit-/i,'').padStart(2,'0');
+  if(unitKey&&index.groups.has(unitKey)){
+    const unitId=index.groups.get(unitKey);
+    display.setUnitSwitch(unitId,true);
+    focusUnit(unitId,false);
+  }
   const requestedPhoto=index.byId.get(query.get('pano'));
   if(requestedPhoto){
     await enter(requestedPhoto,true);

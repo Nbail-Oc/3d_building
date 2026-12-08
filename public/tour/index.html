@@ -6,7 +6,7 @@
   <script>
     const q = new URLSearchParams(location.search);
     const room = q.get('room');
-    location.replace('../?tour=1' + (room ? '&room=' + encodeURIComponent(room) : ''));
+    location.replace('../floor-explorer.html?tour=1' + (room ? '&room=' + encodeURIComponent(room) : ''));
   </script>
 </head>
 <body></body>

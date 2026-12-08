@@ -36,7 +36,7 @@ try{
   });
   page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
   const shot=async name=>page.screenshot({path:new URL(name+'.png',shots).pathname.replace(/^\/(?=[A-Za-z]:)/,'')});
-  await page.goto(origin+'/?furnished=off');
+  await page.goto(origin+'/floor-explorer.html?furnished=off');
   await page.locator('#scene[data-ready=true]').waitFor({timeout:45000});
   assert.equal(await via(page,'mode'),'menu');
   assert.equal(await page.locator('#viewport').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(61, 92, 131)');
@@ -232,7 +232,7 @@ try{
   const mobile=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1,reducedMotion:'reduce'});
   const touch=await mobile.newPage();
   touch.on('pageerror',error=>errors.push(error.message));
-  await touch.goto(origin+'/?furnished=off');
+  await touch.goto(origin+'/floor-explorer.html?furnished=off');
   await touch.locator('#scene[data-ready=true]').waitFor({timeout:45000});
   const xy=await via(touch,'screen',['unit-01--bedroom-primary']);
   await touch.touchscreen.tap(...xy);
@@ -263,7 +263,7 @@ try{
   await touch.getByRole('button',{name:'Back to floor'}).tap();
   await waitFor(touch,'mode','menu');
 
-  await page.goto(origin);
+  await page.goto(origin+'/floor-explorer.html');
   await page.locator('#scene[data-ready=true]').waitFor({timeout:45000});
   await page.getByRole('button',{name:'Unit 01',exact:true}).click();
   assert.equal(await via(page,'activeUnit'),'unit-01');
@@ -294,7 +294,7 @@ try{
   await page.keyboard.up('KeyW');
   const livingPhoto=page.waitForResponse(response=>response.ok()&&
     response.url().endsWith('/panoramas/unit-01--living-evening-v2.png'));
-  await page.goto(origin+'/?pano=unit-01--living');
+  await page.goto(origin+'/floor-explorer.html?pano=unit-01--living');
   await livingPhoto;
   await waitFor(page,'photoRoom','unit-01--living');
   const photoScreenshot=await page.locator('#viewport').screenshot();
@@ -318,7 +318,7 @@ try{
   await shot('13-living-panorama');
   const externalPhoto=page.waitForResponse(response=>response.ok()&&
     response.url().endsWith('/panoramas/lythwood-lounge-sample.webp'));
-  await page.goto(origin+'/?pano=unit-01--living&pano-source=sample');
+  await page.goto(origin+'/floor-explorer.html?pano=unit-01--living&pano-source=sample');
   await externalPhoto;
   await page.getByText('External photo sample · Lythwood Lounge',{exact:true}).waitFor();
   await shot('14-external-panorama');

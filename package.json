@@ -9,13 +9,19 @@
   },
   "type": "module",
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "gsap": "^3.15.1",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.187.0",
     "three-mesh-bvh": "^0.10.0"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "draco3dgltf": "^1.5.9",
     "playwright": "^1.65.2",
     "vite": "^8.4.1"
