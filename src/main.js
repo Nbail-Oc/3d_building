@@ -197,6 +197,7 @@ async function boot(){
   vr=makeVr(renderer,photo,motionLook,(active)=>{
     ui('vr-toggle').setAttribute('aria-pressed',String(active));
     ui('vr-toggle').textContent=active?'Exit VR':'VR';
+    ui('walk-hud').classList.toggle('vr-active',active);
     dirty=true;
   },message=>{
     const status=ui('pano-status');
@@ -521,7 +522,10 @@ async function boot(){
   }
   canvas.dataset.ready='true';
   const requestedPhoto=index.byId.get(query.get('pano'));
-  if(usePhotos&&requestedPhoto)enter(requestedPhoto,true);
+  if(usePhotos&&requestedPhoto){
+    await enter(requestedPhoto,true);
+    if(query.get('vr')==='1')await vr.enter();
+  }
   else if(requestedRoom)enter(requestedRoom);
 }
 boot().catch(error=>{console.error(error);loadError(error);});

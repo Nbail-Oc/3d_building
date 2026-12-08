@@ -2,6 +2,8 @@ const locationSelect = document.querySelector('#location');
 const destinations = document.querySelector('#destinations');
 const status = document.querySelector('#status');
 const walk = document.querySelector('#walk');
+const vrLink = document.querySelector('#vr-link');
+const fullscreenBtn = document.querySelector('#fullscreen');
 const motionBtn = document.querySelector('#motion');
 const recenterBtn = document.querySelector('#recenter');
 const query = new URLSearchParams(window.location.search);
@@ -193,9 +195,18 @@ async function openTour() {
   const viewer = window.pannellum.viewer('panorama', {
     default: {
       firstScene, autoLoad: true, sceneFadeDuration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250,
-      hfov: 102, pitch: -7, minHfov: 55, maxHfov: 115, showZoomCtrl: false, showControls: true,
+      hfov: 102, pitch: -7, minHfov: 55, maxHfov: 115, showZoomCtrl: false, showFullscreenCtrl: false, showControls: true,
     },
     scenes,
+  });
+
+  if (!document.fullscreenEnabled) fullscreenBtn.hidden = true;
+  fullscreenBtn.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreenBtn.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
   });
 
   function showNotice(text) {
@@ -245,6 +256,7 @@ async function openTour() {
     currentRoom = id;
     locationSelect.value = id;
     walk.href = `../?room=${encodeURIComponent(id)}`;
+    vrLink.href = `../?pano=${encodeURIComponent(id)}&vr=1`;
     const url = new URL(window.location.href);
     url.searchParams.set('room', id);
     history.replaceState(null, '', url);

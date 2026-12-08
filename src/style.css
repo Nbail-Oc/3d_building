@@ -98,7 +98,7 @@ kbd{display:inline-block;background:#eeeee6;border-radius:3px;border:1px solid #
 #interact{display:flex;align-items:center;gap:6px;border:1px solid #d5dbcf}
 #interact[hidden],.pano-help,.panorama .joystick,.panorama .crosshair,.panorama .walk-controls>span{display:none}
 .panorama .pano-help{display:block}
-.panorama #ceiling-toggle{display:none}
+.panorama #ceiling-toggle,.vr-active .pano-help{display:none}
 .pano-status{position:absolute;top:calc(50% + 62px);left:50%;transform:translateX(-50%);background:#faf9f0ed;border-radius:6px;padding:7px 12px;font-size:12px;text-align:center}
 .mouse-copy,.mouse-locked .drag-copy{display:none}
 .mouse-locked .mouse-copy{display:inline}
