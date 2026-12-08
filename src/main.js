@@ -449,6 +449,21 @@ async function boot(){
   syncLabels();
   syncChrome();
   resize();
+  {
+    const hint=ui('rotate-hint'), close=ui('rotate-close');
+    const portraitMobile=matchMedia('(pointer: coarse) and (orientation: portrait)');
+    let timer=0, dismissed=false;
+    const hideHint=()=>{hint.hidden=true;clearTimeout(timer);};
+    const syncHint=()=>{
+      if(dismissed||!portraitMobile.matches){hideHint();return;}
+      hint.hidden=false;
+      clearTimeout(timer);
+      timer=setTimeout(()=>{dismissed=true;hideHint();},8000);
+    };
+    close.addEventListener('click',()=>{dismissed=true;hideHint();});
+    portraitMobile.addEventListener('change',syncHint);
+    syncHint();
+  }
   display.mode('menu');
   ui('loading').hidden=true;
   ui('viewport').setAttribute('aria-busy','false');

@@ -78,6 +78,9 @@ progress{width:100%;height:10px;accent-color:var(--green)}
 .touch-preview button{float:right;margin-left:8px}
 .menu-tools{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 .tour-prompt{padding:7px 11px;background:#deecffef;border:1px solid #9cc2ef;border-radius:6px;font-size:12px;font-weight:500;color:#143b6b}
+.rotate-hint{display:none;pointer-events:auto;align-items:center;gap:8px;padding:7px 10px;background:#faf9f2f5;border:1px solid #c8d2c5;border-radius:6px;font-size:12px;color:#23332a;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.rotate-hint button{border:0;background:transparent;padding:2px 6px;min-height:28px;font-size:16px;line-height:1;color:var(--muted)}
+@media(pointer:coarse) and (orientation:portrait){.rotate-hint:not([hidden]){display:inline-flex}}
 .tour-destinations{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:14px;right:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
 .tour-destinations button{pointer-events:auto;background:#faf9f0f4;border:1px solid #c8d2c5;border-radius:6px;padding:7px 11px;font-size:12px;color:#23332a}
 .vr-active .tour-destinations{display:none}
