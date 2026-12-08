@@ -21,6 +21,7 @@ import { makeDetail } from './detail.js';
 import { makeOutdoorSky } from './outdoor-sky.js';
 import { furnishDetails } from './decor.js';
 import { makeWalkthroughBake } from './walkthrough-bake.js';
+import { makeMotionLook } from './motion-look.js';
 import { makePanorama } from './panorama.js';
 import wallCaps from './wall-caps.json';
 
@@ -164,6 +165,26 @@ async function boot(){
   menu=makeMenu(menuCamera,canvas,index,bounds,{...display,enter,
     roomFromPin:ray=>index.byId.get(panoPins.hit(ray)),
     select(room,touch){display.select(room,touch);dirty=true;}},motion);
+  const motionLook=makeMotionLook(walkCamera, message=>{
+    const status=ui('pano-status');
+    status.hidden=!message;
+    status.textContent=message||'';
+    if(message)setTimeout(()=>{if(status.textContent===message)status.hidden=true;},3200);
+  }, active=>{
+    ui('motion-toggle').setAttribute('aria-pressed',String(active));
+    ui('recenter-view').hidden=!active;
+    dirty=true;
+  });
+  ui('motion-toggle').addEventListener('click',async()=>{
+    if(motionLook.active)motionLook.disable();
+    else await motionLook.enable();
+    if(mode==='walk')canvas.focus({preventScroll:true});
+  });
+  ui('recenter-view').addEventListener('click',()=>{
+    motionLook.recenter();
+    dirty=true;
+    if(mode==='walk')canvas.focus({preventScroll:true});
+  });
   const walker=makeWalk(walkCamera,canvas,ui('joystick'),collider,index,room=>{
     focusRoom=room;
     display.walk(room);
@@ -175,7 +196,7 @@ async function boot(){
   },back,locked=>{
     ui('look').hidden=locked;
     ui('walk-hud').classList.toggle('mouse-locked',locked);
-  },interact);
+  },interact,motionLook);
   const interaction=ui('interact');
   function interact(){
     if(mode!=='walk'||panorama)return;
@@ -302,6 +323,7 @@ async function boot(){
   function back(){
     if(mode!=='walk'||transitioning)return;
     transitioning=true;
+    motionLook.disable();
     walker.stop();
     fade(()=>{
       mode='menu';

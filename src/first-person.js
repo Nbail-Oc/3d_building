@@ -4,7 +4,7 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']);
 const eyeHeight=1.6;
 const stepTime=1/120;
-export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onLock,onInteract) {
+export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onLock,onInteract,motionLook) {
   const lock=new PointerLockControls(camera,canvas);
   const keys=new Set();
   const feet=new Vector3(), lastSafe=new Vector3(), heading=new Vector3(), side=new Vector3(), delta=new Vector3();
@@ -39,7 +39,7 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
   document.addEventListener('pointerlockerror',()=>onLock(false));
 
   function requestLock(){
-    if(!active || lock.isLocked || matchMedia('(pointer:coarse)').matches || !canvas.requestPointerLock) return;
+    if(!active || motionLook?.active || lock.isLocked || matchMedia('(pointer:coarse)').matches || !canvas.requestPointerLock) return;
     try{lock.lock();}catch{onLock(false);}
   }
 
@@ -65,13 +65,13 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,clearStick);
   canvas.addEventListener('pointerdown',event=>{
-    if(!active || lock.isLocked || lookId!==null) return;
+    if(!active || motionLook?.active || lock.isLocked || lookId!==null) return;
     lookId=event.pointerId;
     lookX=event.clientX;lookY=event.clientY;
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove',event=>{
-    if(!active || event.pointerId!==lookId || lock.isLocked) return;
+    if(!active || motionLook?.active || event.pointerId!==lookId || lock.isLocked) return;
     lookAngles.setFromQuaternion(camera.quaternion);
     lookAngles.y-=(event.clientX-lookX)*.0045;
     lookAngles.x=Math.max(-1.35,Math.min(1.35,lookAngles.x-(event.clientY-lookY)*.0045));
@@ -98,10 +98,11 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
   }
   function step(elapsed){
     if(!active)return;
+    motionLook?.step(elapsed);
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-stick.y;
     const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+stick.x;
     if(panorama){
-      if(right||forward){
+      if(!motionLook?.active && (right||forward)){
         lookAngles.setFromQuaternion(camera.quaternion);
         lookAngles.y-=right*elapsed*1.7;
         lookAngles.x=Math.max(-1.5,Math.min(1.5,lookAngles.x+forward*elapsed*1.3));
