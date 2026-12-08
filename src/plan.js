@@ -4,7 +4,7 @@ export function world(x, y, h=0) {
   return new Vector3(x,h,-y);
 }
 
-function project(p, placement) {
+export function project(p, placement) {
   if (!placement) return world(...p);
   const radians = (placement.rotation || 0) * Math.PI / 180;
   const x = placement.mirror ? -p[0] : p[0], y=p[1];

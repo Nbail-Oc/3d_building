@@ -31,12 +31,13 @@ export function furnishDetails(model,index,plan,collider) {
   const wovenMap=new CanvasTexture(fabric);
   wovenMap.colorSpace=SRGBColorSpace;
   const woven=new MeshStandardMaterial({map:wovenMap,bumpMap:wovenMap,bumpScale:.008,roughness:.97});
-  function piece(parent,geo,mat,scale,position,angle=0){
+  function piece(parent,geo,mat,scale,position,angle=0,small=false){
     const mesh=new Mesh(geo,mat);
     mesh.scale.set(...scale);
     mesh.position.set(...position);
     mesh.rotation.z=angle;
     mesh.receiveShadow=true;
+    if(small)mesh.userData.smallDetail=true;
     parent.add(mesh);
   }
   const bounds=new Box3(),size=new Vector3(),center=new Vector3();
@@ -55,11 +56,11 @@ export function furnishDetails(model,index,plan,collider) {
       bounds.getSize(size);
       if(size.x>.28&&size.z>.24){
         const x=center.x,z=center.z,y=bounds.max.y;
-        piece(decor,box,blue,[.18,.019,.128],[x-.06,y+.009,z]);
-        piece(decor,box,pages,[.146,.012,.107],[x-.062,y+.024,z+.015]);
-        piece(decor,cylinder,clay,[.1,.129,.1],[x+.095,y+.064,z-.047]);
+        piece(decor,box,blue,[.18,.019,.128],[x-.06,y+.009,z],0,true);
+        piece(decor,box,pages,[.146,.012,.107],[x-.062,y+.024,z+.015],0,true);
+        piece(decor,cylinder,clay,[.1,.129,.1],[x+.095,y+.064,z-.047],0,true);
         for(const lean of [-.42,.15,.53]){
-          piece(decor,cylinder,foliage,[.035,.15,.018],[x+.095-lean*.08,y+.15,z-.047],lean);
+          piece(decor,cylinder,foliage,[.035,.15,.018],[x+.095-lean*.08,y+.15,z-.047],lean,true);
         }
       }
       if(['living','dining'].includes(room.kind)&&!items.some(item=>/rug/.test(item.id))){

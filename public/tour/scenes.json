@@ -1,0 +1,1122 @@
+{
+  "unit-01--bedroom-primary": {
+    "title": "Unit 01 · Bedroom primary",
+    "panorama": "../tour-panoramas/unit-01--bedroom-primary.png",
+    "type": "equirectangular",
+    "yaw": 57.36,
+    "hotSpots": [
+      {
+        "yaw": 57.36,
+        "pitch": -9.73,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      },
+      {
+        "yaw": 61.55,
+        "pitch": -15.7,
+        "type": "scene",
+        "sceneId": "unit-01--toilet-primary",
+        "text": "Unit 01 · Toilet primary"
+      }
+    ]
+  },
+  "unit-01--bedroom-outer": {
+    "title": "Unit 01 · Bedroom outer",
+    "panorama": "../tour-panoramas/unit-01--bedroom-outer.png",
+    "type": "equirectangular",
+    "yaw": 137.36,
+    "hotSpots": [
+      {
+        "yaw": 137.36,
+        "pitch": -9.77,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      },
+      {
+        "yaw": 114.66,
+        "pitch": -14.87,
+        "type": "scene",
+        "sceneId": "unit-01--toilet-upper",
+        "text": "Unit 01 · Toilet upper"
+      }
+    ]
+  },
+  "unit-01--bedroom-inner": {
+    "title": "Unit 01 · Bedroom inner",
+    "panorama": "../tour-panoramas/unit-01--bedroom-inner.png",
+    "type": "equirectangular",
+    "yaw": 173.37,
+    "hotSpots": [
+      {
+        "yaw": 173.37,
+        "pitch": -11.34,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      }
+    ]
+  },
+  "unit-01--toilet-upper": {
+    "title": "Unit 01 · Toilet upper",
+    "panorama": "../tour-panoramas/unit-01--toilet-upper.png",
+    "type": "equirectangular",
+    "yaw": -171.36,
+    "hotSpots": [
+      {
+        "yaw": -171.36,
+        "pitch": -18.81,
+        "type": "scene",
+        "sceneId": "unit-01--bedroom-outer",
+        "text": "Unit 01 · Bedroom outer"
+      }
+    ]
+  },
+  "unit-01--toilet-common": {
+    "title": "Unit 01 · Toilet common",
+    "panorama": "../tour-panoramas/unit-01--toilet-common.png",
+    "type": "equirectangular",
+    "yaw": -7.88,
+    "hotSpots": [
+      {
+        "yaw": -7.88,
+        "pitch": -19.22,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      }
+    ]
+  },
+  "unit-01--toilet-primary": {
+    "title": "Unit 01 · Toilet primary",
+    "panorama": "../tour-panoramas/unit-01--toilet-primary.png",
+    "type": "equirectangular",
+    "yaw": -2.79,
+    "hotSpots": [
+      {
+        "yaw": -2.79,
+        "pitch": -18.26,
+        "type": "scene",
+        "sceneId": "unit-01--bedroom-primary",
+        "text": "Unit 01 · Bedroom primary"
+      }
+    ]
+  },
+  "unit-01--kitchen": {
+    "title": "Unit 01 · Kitchen",
+    "panorama": "../tour-panoramas/unit-01--kitchen.png",
+    "type": "equirectangular",
+    "yaw": 26.71,
+    "hotSpots": [
+      {
+        "yaw": 175.54,
+        "pitch": -14.91,
+        "type": "scene",
+        "sceneId": "unit-01--balcony-kitchen",
+        "text": "Unit 01 · Balcony kitchen"
+      },
+      {
+        "yaw": 26.71,
+        "pitch": -13.54,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      }
+    ]
+  },
+  "unit-01--living": {
+    "title": "Unit 01 · Living",
+    "panorama": "../tour-panoramas/unit-01--living.png",
+    "type": "equirectangular",
+    "yaw": -2.38,
+    "hotSpots": [
+      {
+        "yaw": 157.4,
+        "pitch": -7.65,
+        "type": "scene",
+        "sceneId": "passage",
+        "text": "Shared passage"
+      },
+      {
+        "yaw": -2.38,
+        "pitch": -8.27,
+        "type": "scene",
+        "sceneId": "unit-01--balcony-living",
+        "text": "Unit 01 · Balcony living"
+      },
+      {
+        "yaw": -70.03,
+        "pitch": -12.95,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      },
+      {
+        "yaw": -139.85,
+        "pitch": -8.96,
+        "type": "scene",
+        "sceneId": "unit-01--dining",
+        "text": "Unit 01 · Dining"
+      }
+    ]
+  },
+  "unit-01--dining": {
+    "title": "Unit 01 · Dining",
+    "panorama": "../tour-panoramas/unit-01--dining.png",
+    "type": "equirectangular",
+    "yaw": 90,
+    "hotSpots": [
+      {
+        "yaw": 0,
+        "pitch": -10.25,
+        "type": "scene",
+        "sceneId": "unit-01--circulation",
+        "text": "Unit 01 · Circulation"
+      },
+      {
+        "yaw": 90,
+        "pitch": -41.88,
+        "type": "scene",
+        "sceneId": "unit-01--living",
+        "text": "Unit 01 · Living"
+      }
+    ]
+  },
+  "unit-01--balcony-living": {
+    "title": "Unit 01 · Balcony living",
+    "panorama": "../tour-panoramas/unit-01--balcony-living.png",
+    "type": "equirectangular",
+    "yaw": -167.45,
+    "hotSpots": [
+      {
+        "yaw": -167.45,
+        "pitch": -28.11,
+        "type": "scene",
+        "sceneId": "unit-01--living",
+        "text": "Unit 01 · Living"
+      }
+    ]
+  },
+  "unit-01--balcony-kitchen": {
+    "title": "Unit 01 · Balcony kitchen",
+    "panorama": "../tour-panoramas/unit-01--balcony-kitchen.png",
+    "type": "equirectangular",
+    "yaw": 13.6,
+    "hotSpots": [
+      {
+        "yaw": 13.6,
+        "pitch": -38.82,
+        "type": "scene",
+        "sceneId": "unit-01--kitchen",
+        "text": "Unit 01 · Kitchen"
+      }
+    ]
+  },
+  "unit-01--circulation": {
+    "title": "Unit 01 · Circulation",
+    "panorama": "../tour-panoramas/unit-01--circulation.png",
+    "type": "equirectangular",
+    "yaw": -81.43,
+    "hotSpots": [
+      {
+        "yaw": 78.86,
+        "pitch": -6.89,
+        "type": "scene",
+        "sceneId": "unit-01--bedroom-inner",
+        "text": "Unit 01 · Bedroom inner"
+      },
+      {
+        "yaw": -10.68,
+        "pitch": -31.58,
+        "type": "scene",
+        "sceneId": "unit-01--bedroom-outer",
+        "text": "Unit 01 · Bedroom outer"
+      },
+      {
+        "yaw": -81.43,
+        "pitch": -23.29,
+        "type": "scene",
+        "sceneId": "unit-01--bedroom-primary",
+        "text": "Unit 01 · Bedroom primary"
+      },
+      {
+        "yaw": 95.42,
+        "pitch": -6.7,
+        "type": "scene",
+        "sceneId": "unit-01--dining",
+        "text": "Unit 01 · Dining"
+      },
+      {
+        "yaw": 108.62,
+        "pitch": -19.42,
+        "type": "scene",
+        "sceneId": "unit-01--kitchen",
+        "text": "Unit 01 · Kitchen"
+      },
+      {
+        "yaw": 90,
+        "pitch": -5.96,
+        "type": "scene",
+        "sceneId": "unit-01--living",
+        "text": "Unit 01 · Living"
+      },
+      {
+        "yaw": 117,
+        "pitch": -9.76,
+        "type": "scene",
+        "sceneId": "unit-01--toilet-common",
+        "text": "Unit 01 · Toilet common"
+      }
+    ]
+  },
+  "unit-02--bedroom-primary": {
+    "title": "Unit 02 · Bedroom primary",
+    "panorama": "../tour-panoramas/unit-02--bedroom-primary.jpg",
+    "type": "equirectangular",
+    "yaw": -85.12,
+    "hotSpots": [
+      {
+        "yaw": -85.12,
+        "pitch": -14.24,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      },
+      {
+        "yaw": -117.42,
+        "pitch": -22.47,
+        "type": "scene",
+        "sceneId": "unit-02--toilet-primary",
+        "text": "Unit 02 · Toilet primary"
+      }
+    ]
+  },
+  "unit-02--bedroom-outer": {
+    "title": "Unit 02 · Bedroom outer",
+    "panorama": "../tour-panoramas/unit-02--bedroom-outer.jpg",
+    "type": "equirectangular",
+    "yaw": -137.36,
+    "hotSpots": [
+      {
+        "yaw": -137.36,
+        "pitch": -9.77,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      },
+      {
+        "yaw": -114.66,
+        "pitch": -14.87,
+        "type": "scene",
+        "sceneId": "unit-02--toilet-upper",
+        "text": "Unit 02 · Toilet upper"
+      }
+    ]
+  },
+  "unit-02--bedroom-inner": {
+    "title": "Unit 02 · Bedroom inner",
+    "panorama": "../tour-panoramas/unit-02--bedroom-inner.jpg",
+    "type": "equirectangular",
+    "yaw": -137,
+    "hotSpots": [
+      {
+        "yaw": -137,
+        "pitch": -9.72,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      }
+    ]
+  },
+  "unit-02--toilet-upper": {
+    "title": "Unit 02 · Toilet upper",
+    "panorama": "../tour-panoramas/unit-02--toilet-upper.jpg",
+    "type": "equirectangular",
+    "yaw": 171.36,
+    "hotSpots": [
+      {
+        "yaw": 171.36,
+        "pitch": -18.81,
+        "type": "scene",
+        "sceneId": "unit-02--bedroom-outer",
+        "text": "Unit 02 · Bedroom outer"
+      }
+    ]
+  },
+  "unit-02--toilet-common": {
+    "title": "Unit 02 · Toilet common",
+    "panorama": "../tour-panoramas/unit-02--toilet-common.jpg",
+    "type": "equirectangular",
+    "yaw": 7.88,
+    "hotSpots": [
+      {
+        "yaw": 7.88,
+        "pitch": -19.22,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      }
+    ]
+  },
+  "unit-02--toilet-primary": {
+    "title": "Unit 02 · Toilet primary",
+    "panorama": "../tour-panoramas/unit-02--toilet-primary.jpg",
+    "type": "equirectangular",
+    "yaw": 2.79,
+    "hotSpots": [
+      {
+        "yaw": 2.79,
+        "pitch": -18.26,
+        "type": "scene",
+        "sceneId": "unit-02--bedroom-primary",
+        "text": "Unit 02 · Bedroom primary"
+      }
+    ]
+  },
+  "unit-02--kitchen": {
+    "title": "Unit 02 · Kitchen",
+    "panorama": "../tour-panoramas/unit-02--kitchen.jpg",
+    "type": "equirectangular",
+    "yaw": -26.71,
+    "hotSpots": [
+      {
+        "yaw": -175.54,
+        "pitch": -14.91,
+        "type": "scene",
+        "sceneId": "unit-02--balcony-kitchen",
+        "text": "Unit 02 · Balcony kitchen"
+      },
+      {
+        "yaw": -26.71,
+        "pitch": -13.54,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      }
+    ]
+  },
+  "unit-02--living": {
+    "title": "Unit 02 · Living",
+    "panorama": "../tour-panoramas/unit-02--living.jpg",
+    "type": "equirectangular",
+    "yaw": 2.38,
+    "hotSpots": [
+      {
+        "yaw": -157.4,
+        "pitch": -7.65,
+        "type": "scene",
+        "sceneId": "passage",
+        "text": "Shared passage"
+      },
+      {
+        "yaw": 2.38,
+        "pitch": -8.27,
+        "type": "scene",
+        "sceneId": "unit-02--balcony-living",
+        "text": "Unit 02 · Balcony living"
+      },
+      {
+        "yaw": 70.03,
+        "pitch": -12.95,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      },
+      {
+        "yaw": 139.85,
+        "pitch": -8.96,
+        "type": "scene",
+        "sceneId": "unit-02--dining",
+        "text": "Unit 02 · Dining"
+      }
+    ]
+  },
+  "unit-02--dining": {
+    "title": "Unit 02 · Dining",
+    "panorama": "../tour-panoramas/unit-02--dining.jpg",
+    "type": "equirectangular",
+    "yaw": -90,
+    "hotSpots": [
+      {
+        "yaw": 0,
+        "pitch": -10.25,
+        "type": "scene",
+        "sceneId": "unit-02--circulation",
+        "text": "Unit 02 · Circulation"
+      },
+      {
+        "yaw": -90,
+        "pitch": -41.88,
+        "type": "scene",
+        "sceneId": "unit-02--living",
+        "text": "Unit 02 · Living"
+      }
+    ]
+  },
+  "unit-02--balcony-living": {
+    "title": "Unit 02 · Balcony living",
+    "panorama": "../tour-panoramas/unit-02--balcony-living.jpg",
+    "type": "equirectangular",
+    "yaw": 167.45,
+    "hotSpots": [
+      {
+        "yaw": 167.45,
+        "pitch": -28.11,
+        "type": "scene",
+        "sceneId": "unit-02--living",
+        "text": "Unit 02 · Living"
+      }
+    ]
+  },
+  "unit-02--balcony-kitchen": {
+    "title": "Unit 02 · Balcony kitchen",
+    "panorama": "../tour-panoramas/unit-02--balcony-kitchen.jpg",
+    "type": "equirectangular",
+    "yaw": -13.6,
+    "hotSpots": [
+      {
+        "yaw": -13.6,
+        "pitch": -38.82,
+        "type": "scene",
+        "sceneId": "unit-02--kitchen",
+        "text": "Unit 02 · Kitchen"
+      }
+    ]
+  },
+  "unit-02--circulation": {
+    "title": "Unit 02 · Circulation",
+    "panorama": "../tour-panoramas/unit-02--circulation.jpg",
+    "type": "equirectangular",
+    "yaw": 81.43,
+    "hotSpots": [
+      {
+        "yaw": -78.86,
+        "pitch": -6.89,
+        "type": "scene",
+        "sceneId": "unit-02--bedroom-inner",
+        "text": "Unit 02 · Bedroom inner"
+      },
+      {
+        "yaw": 10.68,
+        "pitch": -31.58,
+        "type": "scene",
+        "sceneId": "unit-02--bedroom-outer",
+        "text": "Unit 02 · Bedroom outer"
+      },
+      {
+        "yaw": 81.43,
+        "pitch": -23.29,
+        "type": "scene",
+        "sceneId": "unit-02--bedroom-primary",
+        "text": "Unit 02 · Bedroom primary"
+      },
+      {
+        "yaw": -95.42,
+        "pitch": -6.7,
+        "type": "scene",
+        "sceneId": "unit-02--dining",
+        "text": "Unit 02 · Dining"
+      },
+      {
+        "yaw": -108.62,
+        "pitch": -19.42,
+        "type": "scene",
+        "sceneId": "unit-02--kitchen",
+        "text": "Unit 02 · Kitchen"
+      },
+      {
+        "yaw": -90,
+        "pitch": -5.96,
+        "type": "scene",
+        "sceneId": "unit-02--living",
+        "text": "Unit 02 · Living"
+      },
+      {
+        "yaw": -117,
+        "pitch": -9.76,
+        "type": "scene",
+        "sceneId": "unit-02--toilet-common",
+        "text": "Unit 02 · Toilet common"
+      }
+    ]
+  },
+  "unit-03--bedroom-primary": {
+    "title": "Unit 03 · Bedroom primary",
+    "panorama": "../tour-panoramas/unit-03--bedroom-primary.jpg",
+    "type": "equirectangular",
+    "yaw": -94.88,
+    "hotSpots": [
+      {
+        "yaw": -94.88,
+        "pitch": -14.24,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      },
+      {
+        "yaw": -62.58,
+        "pitch": -22.47,
+        "type": "scene",
+        "sceneId": "unit-03--toilet-primary",
+        "text": "Unit 03 · Toilet primary"
+      }
+    ]
+  },
+  "unit-03--bedroom-outer": {
+    "title": "Unit 03 · Bedroom outer",
+    "panorama": "../tour-panoramas/unit-03--bedroom-outer.jpg",
+    "type": "equirectangular",
+    "yaw": -42.64,
+    "hotSpots": [
+      {
+        "yaw": -42.64,
+        "pitch": -9.77,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      },
+      {
+        "yaw": -65.34,
+        "pitch": -14.87,
+        "type": "scene",
+        "sceneId": "unit-03--toilet-upper",
+        "text": "Unit 03 · Toilet upper"
+      }
+    ]
+  },
+  "unit-03--bedroom-inner": {
+    "title": "Unit 03 · Bedroom inner",
+    "panorama": "../tour-panoramas/unit-03--bedroom-inner.jpg",
+    "type": "equirectangular",
+    "yaw": -6.63,
+    "hotSpots": [
+      {
+        "yaw": -6.63,
+        "pitch": -11.34,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      }
+    ]
+  },
+  "unit-03--toilet-upper": {
+    "title": "Unit 03 · Toilet upper",
+    "panorama": "../tour-panoramas/unit-03--toilet-upper.jpg",
+    "type": "equirectangular",
+    "yaw": 8.64,
+    "hotSpots": [
+      {
+        "yaw": 8.64,
+        "pitch": -18.81,
+        "type": "scene",
+        "sceneId": "unit-03--bedroom-outer",
+        "text": "Unit 03 · Bedroom outer"
+      }
+    ]
+  },
+  "unit-03--toilet-common": {
+    "title": "Unit 03 · Toilet common",
+    "panorama": "../tour-panoramas/unit-03--toilet-common.jpg",
+    "type": "equirectangular",
+    "yaw": 172.12,
+    "hotSpots": [
+      {
+        "yaw": 172.12,
+        "pitch": -19.22,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      }
+    ]
+  },
+  "unit-03--toilet-primary": {
+    "title": "Unit 03 · Toilet primary",
+    "panorama": "../tour-panoramas/unit-03--toilet-primary.jpg",
+    "type": "equirectangular",
+    "yaw": 177.21,
+    "hotSpots": [
+      {
+        "yaw": 177.21,
+        "pitch": -18.26,
+        "type": "scene",
+        "sceneId": "unit-03--bedroom-primary",
+        "text": "Unit 03 · Bedroom primary"
+      }
+    ]
+  },
+  "unit-03--kitchen": {
+    "title": "Unit 03 · Kitchen",
+    "panorama": "../tour-panoramas/unit-03--kitchen.jpg",
+    "type": "equirectangular",
+    "yaw": -153.29,
+    "hotSpots": [
+      {
+        "yaw": -4.46,
+        "pitch": -14.91,
+        "type": "scene",
+        "sceneId": "unit-03--balcony-kitchen",
+        "text": "Unit 03 · Balcony kitchen"
+      },
+      {
+        "yaw": -153.29,
+        "pitch": -13.54,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      }
+    ]
+  },
+  "unit-03--living": {
+    "title": "Unit 03 · Living",
+    "panorama": "../tour-panoramas/unit-03--living.jpg",
+    "type": "equirectangular",
+    "yaw": 177.62,
+    "hotSpots": [
+      {
+        "yaw": -22.6,
+        "pitch": -7.65,
+        "type": "scene",
+        "sceneId": "passage",
+        "text": "Shared passage"
+      },
+      {
+        "yaw": 177.62,
+        "pitch": -8.27,
+        "type": "scene",
+        "sceneId": "unit-03--balcony-living",
+        "text": "Unit 03 · Balcony living"
+      },
+      {
+        "yaw": 109.97,
+        "pitch": -12.95,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      },
+      {
+        "yaw": 40.15,
+        "pitch": -8.96,
+        "type": "scene",
+        "sceneId": "unit-03--dining",
+        "text": "Unit 03 · Dining"
+      }
+    ]
+  },
+  "unit-03--dining": {
+    "title": "Unit 03 · Dining",
+    "panorama": "../tour-panoramas/unit-03--dining.jpg",
+    "type": "equirectangular",
+    "yaw": -90,
+    "hotSpots": [
+      {
+        "yaw": 180,
+        "pitch": -10.25,
+        "type": "scene",
+        "sceneId": "unit-03--circulation",
+        "text": "Unit 03 · Circulation"
+      },
+      {
+        "yaw": -90,
+        "pitch": -41.88,
+        "type": "scene",
+        "sceneId": "unit-03--living",
+        "text": "Unit 03 · Living"
+      }
+    ]
+  },
+  "unit-03--balcony-living": {
+    "title": "Unit 03 · Balcony living",
+    "panorama": "../tour-panoramas/unit-03--balcony-living.jpg",
+    "type": "equirectangular",
+    "yaw": 12.55,
+    "hotSpots": [
+      {
+        "yaw": 12.55,
+        "pitch": -28.11,
+        "type": "scene",
+        "sceneId": "unit-03--living",
+        "text": "Unit 03 · Living"
+      }
+    ]
+  },
+  "unit-03--balcony-kitchen": {
+    "title": "Unit 03 · Balcony kitchen",
+    "panorama": "../tour-panoramas/unit-03--balcony-kitchen.jpg",
+    "type": "equirectangular",
+    "yaw": -166.4,
+    "hotSpots": [
+      {
+        "yaw": -166.4,
+        "pitch": -38.82,
+        "type": "scene",
+        "sceneId": "unit-03--kitchen",
+        "text": "Unit 03 · Kitchen"
+      }
+    ]
+  },
+  "unit-03--circulation": {
+    "title": "Unit 03 · Circulation",
+    "panorama": "../tour-panoramas/unit-03--circulation.jpg",
+    "type": "equirectangular",
+    "yaw": 98.57,
+    "hotSpots": [
+      {
+        "yaw": -101.14,
+        "pitch": -6.89,
+        "type": "scene",
+        "sceneId": "unit-03--bedroom-inner",
+        "text": "Unit 03 · Bedroom inner"
+      },
+      {
+        "yaw": 169.32,
+        "pitch": -31.58,
+        "type": "scene",
+        "sceneId": "unit-03--bedroom-outer",
+        "text": "Unit 03 · Bedroom outer"
+      },
+      {
+        "yaw": 98.57,
+        "pitch": -23.29,
+        "type": "scene",
+        "sceneId": "unit-03--bedroom-primary",
+        "text": "Unit 03 · Bedroom primary"
+      },
+      {
+        "yaw": -84.58,
+        "pitch": -6.7,
+        "type": "scene",
+        "sceneId": "unit-03--dining",
+        "text": "Unit 03 · Dining"
+      },
+      {
+        "yaw": -71.38,
+        "pitch": -19.42,
+        "type": "scene",
+        "sceneId": "unit-03--kitchen",
+        "text": "Unit 03 · Kitchen"
+      },
+      {
+        "yaw": -90,
+        "pitch": -5.96,
+        "type": "scene",
+        "sceneId": "unit-03--living",
+        "text": "Unit 03 · Living"
+      },
+      {
+        "yaw": -63,
+        "pitch": -9.76,
+        "type": "scene",
+        "sceneId": "unit-03--toilet-common",
+        "text": "Unit 03 · Toilet common"
+      }
+    ]
+  },
+  "unit-04--bedroom-primary": {
+    "title": "Unit 04 · Bedroom primary",
+    "panorama": "../tour-panoramas/unit-04--bedroom-primary.jpg",
+    "type": "equirectangular",
+    "yaw": 122.64,
+    "hotSpots": [
+      {
+        "yaw": 122.64,
+        "pitch": -9.73,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      },
+      {
+        "yaw": 118.45,
+        "pitch": -15.7,
+        "type": "scene",
+        "sceneId": "unit-04--toilet-primary",
+        "text": "Unit 04 · Toilet primary"
+      }
+    ]
+  },
+  "unit-04--bedroom-outer": {
+    "title": "Unit 04 · Bedroom outer",
+    "panorama": "../tour-panoramas/unit-04--bedroom-outer.jpg",
+    "type": "equirectangular",
+    "yaw": 42.64,
+    "hotSpots": [
+      {
+        "yaw": 42.64,
+        "pitch": -9.77,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      },
+      {
+        "yaw": 65.34,
+        "pitch": -14.87,
+        "type": "scene",
+        "sceneId": "unit-04--toilet-upper",
+        "text": "Unit 04 · Toilet upper"
+      }
+    ]
+  },
+  "unit-04--bedroom-inner": {
+    "title": "Unit 04 · Bedroom inner",
+    "panorama": "../tour-panoramas/unit-04--bedroom-inner.jpg",
+    "type": "equirectangular",
+    "yaw": 43,
+    "hotSpots": [
+      {
+        "yaw": 43,
+        "pitch": -9.72,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      }
+    ]
+  },
+  "unit-04--toilet-upper": {
+    "title": "Unit 04 · Toilet upper",
+    "panorama": "../tour-panoramas/unit-04--toilet-upper.jpg",
+    "type": "equirectangular",
+    "yaw": -8.64,
+    "hotSpots": [
+      {
+        "yaw": -8.64,
+        "pitch": -18.81,
+        "type": "scene",
+        "sceneId": "unit-04--bedroom-outer",
+        "text": "Unit 04 · Bedroom outer"
+      }
+    ]
+  },
+  "unit-04--toilet-common": {
+    "title": "Unit 04 · Toilet common",
+    "panorama": "../tour-panoramas/unit-04--toilet-common.jpg",
+    "type": "equirectangular",
+    "yaw": -172.12,
+    "hotSpots": [
+      {
+        "yaw": -172.12,
+        "pitch": -19.22,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      }
+    ]
+  },
+  "unit-04--toilet-primary": {
+    "title": "Unit 04 · Toilet primary",
+    "panorama": "../tour-panoramas/unit-04--toilet-primary.jpg",
+    "type": "equirectangular",
+    "yaw": -177.21,
+    "hotSpots": [
+      {
+        "yaw": -177.21,
+        "pitch": -18.26,
+        "type": "scene",
+        "sceneId": "unit-04--bedroom-primary",
+        "text": "Unit 04 · Bedroom primary"
+      }
+    ]
+  },
+  "unit-04--kitchen": {
+    "title": "Unit 04 · Kitchen",
+    "panorama": "../tour-panoramas/unit-04--kitchen.jpg",
+    "type": "equirectangular",
+    "yaw": 153.29,
+    "hotSpots": [
+      {
+        "yaw": 4.46,
+        "pitch": -14.91,
+        "type": "scene",
+        "sceneId": "unit-04--balcony-kitchen",
+        "text": "Unit 04 · Balcony kitchen"
+      },
+      {
+        "yaw": 153.29,
+        "pitch": -13.54,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      }
+    ]
+  },
+  "unit-04--living": {
+    "title": "Unit 04 · Living",
+    "panorama": "../tour-panoramas/unit-04--living.jpg",
+    "type": "equirectangular",
+    "yaw": -177.62,
+    "hotSpots": [
+      {
+        "yaw": 22.6,
+        "pitch": -7.65,
+        "type": "scene",
+        "sceneId": "passage",
+        "text": "Shared passage"
+      },
+      {
+        "yaw": -177.62,
+        "pitch": -8.27,
+        "type": "scene",
+        "sceneId": "unit-04--balcony-living",
+        "text": "Unit 04 · Balcony living"
+      },
+      {
+        "yaw": -109.97,
+        "pitch": -12.95,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      },
+      {
+        "yaw": -40.15,
+        "pitch": -8.96,
+        "type": "scene",
+        "sceneId": "unit-04--dining",
+        "text": "Unit 04 · Dining"
+      }
+    ]
+  },
+  "unit-04--dining": {
+    "title": "Unit 04 · Dining",
+    "panorama": "../tour-panoramas/unit-04--dining.jpg",
+    "type": "equirectangular",
+    "yaw": 90,
+    "hotSpots": [
+      {
+        "yaw": 180,
+        "pitch": -10.25,
+        "type": "scene",
+        "sceneId": "unit-04--circulation",
+        "text": "Unit 04 · Circulation"
+      },
+      {
+        "yaw": 90,
+        "pitch": -41.88,
+        "type": "scene",
+        "sceneId": "unit-04--living",
+        "text": "Unit 04 · Living"
+      }
+    ]
+  },
+  "unit-04--balcony-living": {
+    "title": "Unit 04 · Balcony living",
+    "panorama": "../tour-panoramas/unit-04--balcony-living.jpg",
+    "type": "equirectangular",
+    "yaw": -12.55,
+    "hotSpots": [
+      {
+        "yaw": -12.55,
+        "pitch": -28.11,
+        "type": "scene",
+        "sceneId": "unit-04--living",
+        "text": "Unit 04 · Living"
+      }
+    ]
+  },
+  "unit-04--balcony-kitchen": {
+    "title": "Unit 04 · Balcony kitchen",
+    "panorama": "../tour-panoramas/unit-04--balcony-kitchen.jpg",
+    "type": "equirectangular",
+    "yaw": 166.4,
+    "hotSpots": [
+      {
+        "yaw": 166.4,
+        "pitch": -38.82,
+        "type": "scene",
+        "sceneId": "unit-04--kitchen",
+        "text": "Unit 04 · Kitchen"
+      }
+    ]
+  },
+  "unit-04--circulation": {
+    "title": "Unit 04 · Circulation",
+    "panorama": "../tour-panoramas/unit-04--circulation.jpg",
+    "type": "equirectangular",
+    "yaw": -98.57,
+    "hotSpots": [
+      {
+        "yaw": 101.14,
+        "pitch": -6.89,
+        "type": "scene",
+        "sceneId": "unit-04--bedroom-inner",
+        "text": "Unit 04 · Bedroom inner"
+      },
+      {
+        "yaw": -169.32,
+        "pitch": -31.58,
+        "type": "scene",
+        "sceneId": "unit-04--bedroom-outer",
+        "text": "Unit 04 · Bedroom outer"
+      },
+      {
+        "yaw": -98.57,
+        "pitch": -23.29,
+        "type": "scene",
+        "sceneId": "unit-04--bedroom-primary",
+        "text": "Unit 04 · Bedroom primary"
+      },
+      {
+        "yaw": 84.58,
+        "pitch": -6.7,
+        "type": "scene",
+        "sceneId": "unit-04--dining",
+        "text": "Unit 04 · Dining"
+      },
+      {
+        "yaw": 71.38,
+        "pitch": -19.42,
+        "type": "scene",
+        "sceneId": "unit-04--kitchen",
+        "text": "Unit 04 · Kitchen"
+      },
+      {
+        "yaw": 90,
+        "pitch": -5.96,
+        "type": "scene",
+        "sceneId": "unit-04--living",
+        "text": "Unit 04 · Living"
+      },
+      {
+        "yaw": 63,
+        "pitch": -9.76,
+        "type": "scene",
+        "sceneId": "unit-04--toilet-common",
+        "text": "Unit 04 · Toilet common"
+      }
+    ]
+  },
+  "passage": {
+    "title": "Shared passage",
+    "panorama": "../tour-panoramas/passage.png",
+    "type": "equirectangular",
+    "yaw": -8.28,
+    "hotSpots": [
+      {
+        "yaw": -8.28,
+        "pitch": -5.59,
+        "type": "scene",
+        "sceneId": "unit-01--living",
+        "text": "Unit 01 · Living"
+      },
+      {
+        "yaw": 8.28,
+        "pitch": -5.59,
+        "type": "scene",
+        "sceneId": "unit-02--living",
+        "text": "Unit 02 · Living"
+      },
+      {
+        "yaw": 171.72,
+        "pitch": -5.59,
+        "type": "scene",
+        "sceneId": "unit-03--living",
+        "text": "Unit 03 · Living"
+      },
+      {
+        "yaw": -171.72,
+        "pitch": -5.59,
+        "type": "scene",
+        "sceneId": "unit-04--living",
+        "text": "Unit 04 · Living"
+      }
+    ]
+  }
+}

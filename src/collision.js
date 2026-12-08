@@ -25,7 +25,7 @@ export function makeCollision(model,index,openings) {
       if(!/stair/i.test(collision.name)) tagged.push(o);
       return;
     }
-    if(o.userData.kind==='opening-glass'){
+    if(o.userData.kind==='opening-glass'||o.userData.wallCollider){
       if(o.visible)panes.push(o);
     }
     else if(o.castShadow && !chain.some(n=>n.userData.furniture_collider_m) &&

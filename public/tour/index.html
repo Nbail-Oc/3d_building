@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floor Explorer · 360° tour</title>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/pannellum.css">
+  <link rel="stylesheet" href="tour.css">
+  <script defer src="vendor/pannellum.js"></script>
+  <script defer src="tour.js"></script>
+</head>
+<body>
+  <header>
+    <h1>360° floor tour</h1>
+    <label>Location <select id="location" disabled></select></label>
+    <a id="walk" href="../?baked=1">Walk in 3D</a>
+  </header>
+  <main>
+    <div id="panorama" aria-label="Interactive room panorama"></div>
+    <p id="status" role="status">Opening the tour…</p>
+    <nav id="destinations" aria-label="Nearby rooms" hidden></nav>
+  </main>
+</body>
+</html>

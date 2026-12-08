@@ -1,18 +1,17 @@
 import {
-  ACESFilmicToneMapping, Box3, BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial,
-  PerspectiveCamera, PCFShadowMap,
-  PMREMGenerator, Quaternion, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, AgXToneMapping, Box3, BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial,
+  PerspectiveCamera, PMREMGenerator, Quaternion, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { gsap } from 'gsap';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { loadFloor } from './loader.js';
-import { buildSpawn, indexFloor } from './plan.js';
+import { buildSpawn, indexFloor, project } from './plan.js';
+import { makePartitionWallMaterial } from './plaster.js';
 import { makeCollision } from './collision.js';
 import { makeMenu } from './menu.js';
 import { makeWalk } from './first-person.js';
 import { makeLighting } from './lighting.js';
 import { makeUi, loading, loadError, ui } from './ui.js';
-import { makeQualityPreview } from './quality-preview.js';
 import { instanceFurniture } from './instance-furniture.js';
 import { makeRoomLabels } from './room-labels.js';
 import { makePanoPins } from './pano-pins.js';
@@ -21,6 +20,7 @@ import { makeOpenings } from './openings.js';
 import { makeDetail } from './detail.js';
 import { makeOutdoorSky } from './outdoor-sky.js';
 import { furnishDetails } from './decor.js';
+import { makeWalkthroughBake } from './walkthrough-bake.js';
 import { makePanorama } from './panorama.js';
 import wallCaps from './wall-caps.json';
 
@@ -54,14 +54,19 @@ async function boot(){
   renderer.setPixelRatio(nativeScale);
   renderer.outputColorSpace=SRGBColorSpace;
   renderer.toneMapping=ACESFilmicToneMapping;
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=PCFShadowMap;
+  renderer.shadowMap.enabled=false;
   renderer.transmissionResolutionScale=.35;
   const scene=new Scene();
   scene.background=new Color('#dce4dc');
   let dirty=true;
-  const {plan,model,quality,settings}=await loadFloor(renderer,loading);
-  if(settings?.room!=='all'){
+  const walkCamera=new PerspectiveCamera(63,1,.035,115);
+  const bake=makeWalkthroughBake(scene,walkCamera,query.get('detail')!=='0',()=>{dirty=true;});
+  const directRoomId=query.get('room');
+  const directUnit=directRoomId?.match(/^unit-(0[1-4])--/)?.[1];
+  const initialBake=directRoomId&&bake.prepare({unit:directUnit})
+    .catch(error=>console.warn('Baked entry unavailable.',error));
+  const {plan,model}=await loadFloor(renderer,loading);
+  {
     const pmrem=new PMREMGenerator(renderer);
     const studio=new RoomEnvironment();
     scene.environment=pmrem.fromScene(studio,.045).texture;
@@ -79,7 +84,24 @@ async function boot(){
     model.add(caps);
   }
   prepareUnitMeshes(model);
-  const preview=quality?await makeQualityPreview(renderer,scene,model,plan,quality,settings,()=>{dirty=true;}):null;
+  {
+    const wallMaterial=makePartitionWallMaterial();
+    const wallHeight=2.80, wallThickness=.15;
+    for(const placement of plan.placements||[]){
+      const unitId=placement.unit_id||placement.id;
+      const a=project([-3.3778,9.7823677],placement), b=project([-3.3778,8.2286516],placement);
+      const length=a.distanceTo(b);
+      const partition=new Mesh(new BoxGeometry(length,wallHeight,wallThickness),wallMaterial);
+      partition.name=`${unitId}--living-bedroom-partition`;
+      partition.userData.unitBucket=unitId;
+      partition.userData.wallCollider=true;
+      partition.position.copy(a).lerp(b,.5).setY(wallHeight/2);
+      partition.rotation.y=Math.atan2(-(b.z-a.z),b.x-a.x);
+      partition.layers.enable(1);
+      partition.updateMatrixWorld(true);
+      model.add(partition);
+    }
+  }
   loading(undefined,'Preparing rooms and walkable surfaces');
   scene.add(model);
   model.updateMatrixWorld(true);
@@ -88,30 +110,28 @@ async function boot(){
   if(bounds.isEmpty()||!index.rooms.length) throw new Error('No room IDs in the plan could be matched to floor meshes.');
   const operable=makeOpenings(model,index,plan,motion,()=>{dirty=true;});
   const collider=makeCollision(model,index,operable);
-  if(quality)furnishDetails(model,index,plan,collider);
+  if(query.get('furnished')!=='off')furnishDetails(model,index,plan,collider);
+  const smallDetails=[];
+  model.traverse(o=>{if(o.userData.smallDetail)smallDetails.push(o);});
+  const syncOverviewDetail=low=>{
+    for(const o of smallDetails)o.visible=!low;
+    renderer.setPixelRatio(low?Math.min(nativeScale,1.25):nativeScale);
+  };
   const batches=instanceFurniture(model);
   const spawns=new Map(index.rooms.map(room=>[room.id,buildSpawn(room,index,collider)]));
   const menuCamera=new PerspectiveCamera(38,1,.15,Math.max(160,bounds.getSize(new Vector3()).length()*7));
-  const walkCamera=new PerspectiveCamera(63,1,.035,115);
-  const lights=makeLighting(scene,renderer,plan,index,bounds,Boolean(quality));
-  const sky=makeOutdoorSky(scene,renderer,()=>{dirty=true;});
+  const lights=makeLighting(scene,renderer,bounds);
+  const sky=makeOutdoorSky(scene,()=>{dirty=true;});
+  bake.install(model,sky.mesh,index.openings);
+  const requestedRoom=index.byId.get(directRoomId);
   const outdoorViews=new Map(index.rooms.map(room=>[room.id,index.openings.filter(opening=>
     opening.connects.includes(room.id)&&['window','sliding'].includes(opening.kind))]));
-  const lookDirection=new Vector3(),toOpening=new Vector3();
-  function seesSky(camera,room){
-    if(room?.kind==='balcony')return true;
-    camera.getWorldDirection(lookDirection);
-    return outdoorViews.get(room?.id)?.some(opening=>{
-      toOpening.copy(opening.position);
-      toOpening.y+=opening.height*.5;
-      return toOpening.sub(camera.position).normalize().dot(lookDirection)>.20;
-    });
-  }
   const roomLabels=makeRoomLabels(scene,renderer,index);
   const panoPins=makePanoPins(scene,index,spawns);
   const isolation=makeUnitIsolation(renderer,model,index,roomLabels,panoPins,motion,()=>{dirty=true;});
   const detail=makeDetail(model);
   let mode='menu',transitioning=false,last=0,focusRoom=null,returnFocus=null,labelsVisible=false,panoVisible=false;
+  let queuedEntry;
   let panorama=false;
   const usePhotos=!['plan','model','furnished','quality'].some(key=>query.has(key));
   const photo=makePanorama(()=>{dirty=true;}, message=>{
@@ -124,6 +144,7 @@ async function boot(){
   function focusUnit(unitId, animate=true){
     menu?.clearHover();
     detail.setOverview(!unitId);
+    syncOverviewDetail(!unitId);
     const targetBounds=isolation.setUnit(unitId,{animate:animate&&Boolean(unitId)});
     if(menu){
       if(targetBounds) menu.focusBounds(targetBounds,!animate,.96);
@@ -131,22 +152,15 @@ async function boot(){
     }
     dirty=true;
   }
-  const display=makeUi(plan,index,lights,{
-    enter,back,lock:()=>walker.requestLock(),reset:()=>menu.reset(),light:key=>{
-      if(panorama)setPanorama(false);
-      lights.select(key);applyLighting();
-    },focusUnit:id=>focusUnit(id,true),
+  const display=makeUi(plan,index,{
+    enter,back,lock:()=>walker.requestLock(),reset:()=>menu.reset(),focusUnit:id=>focusUnit(id,true),
   });
   function applyLighting(){
-    preview?.apply(focusRoom?.id,lights.selected,lights.fixturesOn);
-    ui('fixture-toggle').setAttribute('aria-pressed',String(lights.fixturesOn));
+    const walking=mode==='walk';
+    renderer.toneMapping=walking?AgXToneMapping:ACESFilmicToneMapping;
+    lights.update(mode);
     dirty=true;
   }
-  ui('fixture-toggle').addEventListener('click',()=>{
-    if(panorama)setPanorama(false);
-    lights.toggleFixtures();applyLighting();
-    if(mode==='walk')canvas.focus({preventScroll:true});
-  });
   menu=makeMenu(menuCamera,canvas,index,bounds,{...display,enter,
     roomFromPin:ray=>index.byId.get(panoPins.hit(ray)),
     select(room,touch){display.select(room,touch);dirty=true;}},motion);
@@ -155,6 +169,7 @@ async function boot(){
     display.walk(room);
     lights.update('walk',room);
     isolation.walk(index.groups.get(room.unit));
+    bake?.show(room);
     syncLabels();
     applyLighting();
   },back,locked=>{
@@ -165,18 +180,24 @@ async function boot(){
   function interact(){
     if(mode!=='walk'||panorama)return;
     const part=operable.target(walkCamera,focusRoom,collider);
-    if(part)operable.toggle(part,walker.feet);
+    if(part){
+      operable.toggle(part,walker.feet);
+      const neighbor=part.opening.connects.find(id=>id!==focusRoom.id);
+      bake?.prefetch(index.byId.get(neighbor));
+    }
     dirty=true;
     canvas.focus({preventScroll:true});
   }
   interaction.addEventListener('click',interact);
   function setArchitecture(walking){
+    syncOverviewDetail(!walking&&!isolation.activeUnit);
     for(const object of index.ceilings){
       const kind=object.userData.kind;
       if(kind==='cutaway'){object.visible=!walking;continue;}
       object.visible=walking&&ceilingVisible;
     }
     ui('ceiling-toggle').setAttribute('aria-pressed',String(ceilingVisible));
+    ui('ceiling-toggle').disabled=walking;
     dirty=true;
   }
   ui('ceiling-toggle').addEventListener('click',()=>{
@@ -185,6 +206,10 @@ async function boot(){
     canvas.focus({preventScroll:true});
   });
   function syncLabels(){
+    const tour = new URL('./tour/index.html', document.baseURI);
+    if (focusRoom) tour.searchParams.set('room', focusRoom.id);
+    if (query.get('detail')==='0') tour.searchParams.set('detail', '0');
+    ui('tour-link').href = tour.href;
     roomLabels.setVisible(labelsVisible&&mode==='menu');
     ui('walk-label').hidden=mode!=='walk'||!labelsVisible;
     ui('walk-label').textContent=mode==='walk'&&focusRoom?focusRoom.name:'';
@@ -230,17 +255,31 @@ async function boot(){
   }
   new ResizeObserver(resize).observe(ui('viewport'));
   function fade(switchView){
-    gsap.timeline({onComplete:()=>{transitioning=false;}})
+    gsap.timeline({onComplete:()=>{
+      transitioning=false;
+      const entry=queuedEntry;
+      queuedEntry=null;
+      if(entry&&mode==='menu')enter(...entry);
+    }})
       .to(ui('fade'),{opacity:1,duration:motion(.17),ease:'power1.in'})
       .call(switchView)
       .to(ui('fade'),{opacity:0,duration:motion(.25),ease:'power2.out'});
   }
-  function enter(room, panoramic=false){
-    if(mode!=='menu'||transitioning)return;
+  async function enter(room, panoramic=panoVisible){
+    if(mode!=='menu')return;
+    if(transitioning){queuedEntry=[room,panoramic];return;}
     const spawn=spawns.get(room.id);
     if(!spawn){display.error(`No safe starting point in ${room.name}.`);return;}
     transitioning=true;
     returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    if(bake&&!bake.ready(room)){
+      ui('viewport').setAttribute('aria-busy','true');
+      ui('loading').hidden=false;
+      loading(undefined,`Preparing ${room.name}`);
+      await bake.prepare(room).catch(error=>console.warn('Using the interactive floor.',error));
+      ui('loading').hidden=true;
+      ui('viewport').setAttribute('aria-busy','false');
+    }
     menu.pause();
     fade(()=>{
       mode='walk';
@@ -249,6 +288,10 @@ async function boot(){
       syncLabels();
       display.mode(mode);
       walker.start(spawn,room);
+      if(room.kind==='living'){
+        const glazing=outdoorViews.get(room.id)?.find(opening=>opening.kind==='sliding');
+        if(glazing)walkCamera.lookAt(glazing.position.clone().setY(spawn.feet.y+1.22));
+      }
       if(panoramic&&usePhotos)walkCamera.rotation.set(0,0,0);
       setPanorama(panoramic);
       syncLabels();
@@ -264,6 +307,7 @@ async function boot(){
       mode='menu';
       setPanorama(false);
       focusRoom=null;
+      bake?.show(null);
       display.mode(mode);
       setArchitecture(false);
       isolation.setUnit(isolation.activeUnit,{animate:false});
@@ -278,21 +322,7 @@ async function boot(){
     });
   }
   loading(undefined,'Preparing interior materials');
-  const firstRoom=index.rooms.find(room=>spawns.has(room.id));
-  if(firstRoom){
-    const spawn=spawns.get(firstRoom.id);
-    walkCamera.position.copy(spawn.feet);
-    walkCamera.position.y+=1.6;
-    walkCamera.lookAt(spawn.looking);
-    setArchitecture(true);
-    lights.update('walk',firstRoom);
-    preview?.apply(firstRoom.id,lights.selected,lights.fixturesOn);
-    sky.update(walkCamera,lights.profiles[lights.selected]?.daylight);
-    await renderer.compileAsync(scene,walkCamera);
-    renderer.setSize(24,24,false);
-    renderer.render(scene,walkCamera);
-    sky.update(null);
-  }
+  if(initialBake)await initialBake;
   setArchitecture(false);
   lights.update('menu');
   detail.setOverview(true);
@@ -305,6 +335,7 @@ async function boot(){
   const visualCameras={menu:menuCamera,walk:walkCamera};
   const savedPosition=new Vector3(),savedRotation=new Quaternion();
   let previousCamera=null,lastRender=0,renderCount=0,benchmarking=false;
+  let actionHint='';
   let frameAverage=16.7,continuousFrames=0,walkScale=nativeScale;
   renderer.setAnimationLoop(now=>{
     if(benchmarking)return;
@@ -317,10 +348,14 @@ async function boot(){
       Math.abs(savedRotation.dot(camera.quaternion))<1-1e-10;
     if(dirty||moved||camera!==previousCamera){
       const overview=mode==='menu';
-      sky.update(!overview&&seesSky(walkCamera,focusRoom)?camera:null,lights.profiles[lights.selected]?.daylight);
+      sky.update(!overview?camera:null);
       const action=mode==='walk'&&!panorama?operable.target(walkCamera,focusRoom,collider):null;
-      interaction.hidden=!action;
-      if(action)interaction.lastElementChild.textContent=`${action.open?'Close':'Open'} ${action.sliding?'balcony slider':'door'}`;
+      const hint=action?`${action.open?'Close':'Open'} ${action.sliding?'balcony slider':'door'}`:'';
+      if(hint!==actionHint){
+        interaction.hidden=!hint;
+        if(hint)interaction.lastElementChild.textContent=hint;
+        actionHint=hint;
+      }
       if(lastRender&&now-lastRender<250){
         performanceSamples.push(now-lastRender);
         if(performanceSamples.length>90)performanceSamples.shift();
@@ -329,16 +364,16 @@ async function boot(){
       if(camera!==previousCamera||viewingPhoto){
         continuousFrames=0;
         frameAverage=16.7;
-      } else if(mode==='walk'&&moved&&now-lastRender<100){
-        frameAverage+=((now-lastRender)-frameAverage)*.12;
-        if(++continuousFrames===24){
-          const next=frameAverage>24?Math.max(nativeScale*.72,walkScale-.12)
-            :frameAverage<18?Math.min(nativeScale,walkScale+.06):walkScale;
+      } else if(mode==='walk'&&moved&&now-lastRender<180){
+        frameAverage+=(Math.min(65,now-lastRender)-frameAverage)*.18;
+        if(++continuousFrames===10){
+          const next=frameAverage>20?Math.max(nativeScale*.68,walkScale-.14)
+            :frameAverage<16?Math.min(nativeScale,walkScale+.05):walkScale;
           walkScale=next;
           continuousFrames=0;
         }
       } else continuousFrames=0;
-      const ratio=viewingPhoto?photoScale:mode==='walk'?walkScale:nativeScale;
+      const ratio=viewingPhoto?photoScale:mode==='walk'?walkScale:(isolation.activeUnit?nativeScale:Math.min(nativeScale,1.25));
       if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
       if(overview){
         const background=scene.background;
@@ -360,6 +395,7 @@ async function boot(){
     const benchmarkDirection=new Vector3(),benchmarkPosition=[];
     window.__floorViewer={
       get mode(){return mode;},get currentRoom(){return focusRoom?.id;},
+      get bakedZones(){return bake?.loadedZones||[];},
       get photoRoom(){return photo.roomId;},
       get renderCount(){return renderCount;},
       get openings(){return operable.states;},
@@ -420,7 +456,7 @@ async function boot(){
         walkCamera.lookAt(benchmarkPosition[0]+benchmarkDirection.x*Math.cos(yaw)-benchmarkDirection.z*Math.sin(yaw),
           benchmarkPosition[1]+benchmarkDirection.y,
           benchmarkPosition[2]+benchmarkDirection.x*Math.sin(yaw)+benchmarkDirection.z*Math.cos(yaw));
-        sky.update(seesSky(walkCamera,focusRoom)?walkCamera:null,lights.profiles[lights.selected]?.daylight);
+        sky.update(walkCamera);
         renderer.render(scene,walkCamera);
       },
       endBenchmark(){benchmarking=false;dirty=true;},
@@ -429,5 +465,6 @@ async function boot(){
   canvas.dataset.ready='true';
   const requestedPhoto=index.byId.get(query.get('pano'));
   if(usePhotos&&requestedPhoto)enter(requestedPhoto,true);
+  else if(requestedRoom)enter(requestedRoom);
 }
 boot().catch(error=>{console.error(error);loadError(error);});

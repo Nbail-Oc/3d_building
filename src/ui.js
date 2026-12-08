@@ -1,20 +1,10 @@
 import { describe } from './plan.js';
 export const ui=id=>document.getElementById(id);
 
-export function makeUi(plan,index,lighting,actions){
+export function makeUi(plan,index,actions){
   const title=plan.meta?.title || plan.meta?.source?.title || plan.name || 'Floor plan';
   ui('project').textContent=title;
   document.title=`${title} · Floor Explorer`;
-  const options=ui('lighting');
-  for(const key of lighting.keys){
-    const profile=lighting.profiles[key];
-    const caption=profile.label || (profile.daylight===false ? 'Evening' :
-      (profile.sun_angular_size_rad||.07)>.1?'Soft daylight':'Directional daylight');
-    options.add(new Option(caption,key));
-  }
-  options.value=lighting.selected;
-  options.disabled=false;
-  options.addEventListener('change',()=>actions.light(options.value));
   ui('retry').addEventListener('click',()=>location.reload());
   ui('look').addEventListener('click',actions.lock);
   ui('back').addEventListener('click',actions.back);

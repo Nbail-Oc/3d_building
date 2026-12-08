@@ -1,6 +1,7 @@
 import { BoxGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
+import { radius as playerRadius, bodyHeight as playerHeight } from './collision.js';
 
 export function makeOpenings(model, index, plan, duration, invalidate) {
   const glass = new MeshStandardMaterial({
@@ -20,6 +21,10 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
   const metal = new MeshStandardMaterial({color: '#b29b77', metalness: .84, roughness: .26});
   const aluminum = new MeshStandardMaterial({color: '#394543', metalness: .55, roughness: .38});
   const parts = [];
+  const byRoom = new Map();
+  const collisionCells = new Map();
+  const cellSize = 2;
+  const cell = (x,z) => `${Math.floor(x/cellSize)},${Math.floor(z/cellSize)}`;
   function box(parent, material, w, h, d, x, y, z=0) {
     const mesh = new Mesh(new BoxGeometry(w,h,d),material);
     mesh.position.set(x,y,z);
@@ -111,17 +116,29 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
     leaf.position.x=origin;
     batch(root);
     batch(leaf);
-    parts.push({opening,direction,leaf,origin,travel,swing,localCenter,leafWidth,depth,
-      height:leafHeight,sliding,open:false,progress:{value:0}});
+    const part={opening,direction,leaf,origin,travel,swing,localCenter,leafWidth,depth,
+      height:leafHeight,sliding,open:false,progress:{value:0},animation:null};
+    parts.push(part);
+    for(const room of opening.connects){
+      if(!byRoom.has(room))byRoom.set(room,[]);
+      byRoom.get(room).push(part);
+    }
+    const extent=width+playerRadius;
+    for(let x=Math.floor((position.x-extent)/cellSize);x<=Math.floor((position.x+extent)/cellSize);x++){
+      for(let z=Math.floor((position.z-extent)/cellSize);z<=Math.floor((position.z+extent)/cellSize);z++){
+        const key=`${x},${z}`;
+        if(!collisionCells.has(key))collisionCells.set(key,[]);
+        collisionCells.get(key).push(part);
+      }
+    }
   }
   model.updateMatrixWorld(true);
   const forward=new Vector3(), delta=new Vector3(), point=new Vector3();
   function target(camera,room,collider){
     camera.getWorldDirection(forward);
     let nearest=null,best=Infinity;
-    for(const part of parts){
+    for(const part of byRoom.get(room?.id)||[]){
       const {opening}=part;
-      if(!opening.connects.includes(room?.id))continue;
       point.copy(opening.position).setY(Math.min(camera.position.y,opening.position.y+opening.height-.13));
       delta.subVectors(point,camera.position);
       const distance=delta.length();
@@ -143,12 +160,11 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
     const pz=distance?offsetZ/distance*amount:Math.sign(localZ||1)*(amount+halfDepth-Math.abs(localZ));
     return push.copy(axis).multiplyScalar(cos*px+sin*pz).addScaledVector(direction,-sin*px+cos*pz);
   }
-  function* contacts(center,radius,bodyHeight){
-    for(const part of parts){
+  function* partContacts(part,center,radius,bodyHeight,movingOnly=false){
       const {opening,direction,leaf,localCenter,leafWidth,depth,sliding,height}=part;
       const {position,axis,width}=opening;
       if(Math.abs(center.x-position.x)>width+radius||Math.abs(center.z-position.z)>width+radius||
-        center.y-radius>position.y+height||center.y+bodyHeight<position.y)continue;
+        center.y-radius>position.y+height||center.y+bodyHeight<position.y)return;
       const dx=center.x-position.x,dz=center.z-position.z;
       const along=dx*axis.x+dz*axis.z;
       const across=dx*direction.x+dz*direction.z;
@@ -158,23 +174,52 @@ export function makeOpenings(model, index, plan, duration, invalidate) {
       const localX=cos*x-sin*z-localCenter,localZ=sin*x+cos*z;
       const moving=contact(axis,direction,localX,localZ,leafWidth/2,depth/2,cos,sin,radius);
       if(moving)yield moving;
-      else if(sliding){
+      else if(sliding&&!movingOnly){
         const fixed=contact(axis,direction,along+part.origin,across+.024,leafWidth/2,depth/2,1,0,radius);
         if(fixed)yield fixed;
       }
+  }
+  function* contacts(center,radius,bodyHeight){
+    for(const part of collisionCells.get(cell(center.x,center.z))||[]){
+      yield* partContacts(part,center,radius,bodyHeight);
     }
+  }
+  const clearanceCenter=new Vector3();
+  function pose(part,progress){
+    part.leaf.position.x=part.origin+progress*part.travel;
+    part.leaf.rotation.y=progress*part.swing;
+  }
+  function animate(part,open,feet){
+    part.animation?.kill();
+    part.open=open;
+    const goal=Number(open), start=part.progress.value;
+    let previous=start;
+    const length=(part.sliding?.64:open?.58:.72)*Math.abs(goal-start);
+    part.animation=gsap.to(part.progress,{
+      value:goal,duration:duration(length),ease:'sine.inOut',
+      onUpdate(){
+        pose(part,part.progress.value);
+        if(!open){
+          clearanceCenter.copy(feet);
+          clearanceCenter.y+=playerRadius;
+          if(!partContacts(part,clearanceCenter,playerRadius,playerHeight,true).next().done){
+            part.progress.value=previous;
+            pose(part,previous);
+            animate(part,true,feet);
+            return;
+          }
+        }
+        previous=part.progress.value;
+        invalidate();
+      },
+      onComplete(){part.animation=null;invalidate();},
+    });
   }
   return {
     target,contacts,
     toggle(part,feet){
-      if(!part||part.open&&part.opening.position.distanceTo(feet)<.4)return;
-      part.open=!part.open;
-      gsap.to(part.progress,{value:Number(part.open),duration:duration(.34),overwrite:true,
-        onUpdate(){
-          part.leaf.position.x=part.origin+part.progress.value*part.travel;
-          part.leaf.rotation.y=part.progress.value*part.swing;
-          invalidate();
-        }});
+      if(!part)return;
+      animate(part,!part.open,feet);
     },
     get states(){return parts.map(part=>({
       id:part.opening.id,open:part.open,progress:part.progress.value,

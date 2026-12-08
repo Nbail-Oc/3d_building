@@ -121,6 +121,9 @@ def main():
     parser.add_argument('--width', type=int, default=4096)
     parser.add_argument('--samples', type=int, default=24)
     parser.add_argument('--filter', default='')
+    parser.add_argument('--styled', action='store_true', help='Use the furnished GLB fixtures and soft window fill')
+    parser.add_argument('--first', nargs='*', default=[])
+    parser.add_argument('--only', nargs='+', default=[])
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
     rooms = json.loads(args.rooms.read_text(encoding='utf-8'))
     plan = json.loads(Path('public/floor/plan.json').read_text(encoding='utf-8-sig'))
@@ -131,8 +134,43 @@ def main():
     for obj in scene.objects:
         if obj.get('collision') or obj.get('kind') == 'cutaway' or obj.name.startswith('collision--'):
             obj.hide_render = True
-    fit_door_leaves(rooms, plan)
-    prepare_lighting(scene, plan)
+    if args.styled:
+        world = bpy.data.worlds.new('Soft daylight')
+        world.use_nodes = True
+        scene.world = world
+        nodes = world.node_tree.nodes
+        environment = nodes.new('ShaderNodeTexEnvironment')
+        environment.image = bpy.data.images.load(str(Path('public/quality-review/overcast-1k.hdr').resolve()))
+        world.node_tree.links.new(environment.outputs['Color'], nodes['Background'].inputs['Color'])
+        nodes['Background'].inputs['Strength'].default_value = .62
+        sun_data = bpy.data.lights.new('Afternoon sunlight', 'SUN')
+        sun_data.energy = .95
+        sun_data.angle = math.radians(7)
+        sun_data.color = (1, .91, .77)
+        sun = bpy.data.objects.new(sun_data.name, sun_data)
+        scene.collection.objects.link(sun)
+        sun.rotation_euler = Vector((-.48, -.70, -.72)).to_track_quat('-Z', 'Y').to_euler()
+        for fixture in plan['lighting']['placements']:
+            if fixture['type'] != 'daylight-aperture':
+                continue
+            normal = Vector(fixture['normal_into_room'])
+            data = bpy.data.lights.new(fixture['id'], 'AREA')
+            data.shape = 'RECTANGLE'
+            data.size = max(.08, fixture['width_m'] - .13)
+            data.size_y = max(.08, fixture['height_m'] - .13)
+            data.energy = 11 * data.size * data.size_y
+            data.spread = math.radians(125)
+            data.color = (.86, .93, 1)
+            lamp = bpy.data.objects.new(data.name, data)
+            scene.collection.objects.link(lamp)
+            lamp.location = Vector(fixture['position_m']) + normal*.095
+            lamp.rotation_euler = (normal+Vector((0,0,-.26))).to_track_quat('-Z', 'Y').to_euler()
+        for lamp in scene.objects:
+            if lamp.type == 'LIGHT' and lamp.data.type == 'POINT':
+                lamp.data.shadow_soft_size = .14 if lamp.name.endswith('ceiling-light') else .07
+    else:
+        fit_door_leaves(rooms, plan)
+        prepare_lighting(scene, plan)
     scene.render.engine = 'CYCLES'
     scene.render.use_persistent_data = True
     scene.cycles.samples = args.samples
@@ -154,7 +192,7 @@ def main():
         print(f'OptiX unavailable: {error}', flush=True)
     scene.view_settings.view_transform = 'AgX'
     scene.view_settings.look = 'AgX - Medium High Contrast'
-    scene.view_settings.exposure = .95
+    scene.view_settings.exposure = 1.65 if args.styled else .95
     scene.render.resolution_x, scene.render.resolution_y = args.width, args.width // 2
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'JPEG'
@@ -168,8 +206,11 @@ def main():
     scene.camera = rig
     rig.rotation_euler = Vector((0, 1, 0)).to_track_quat('-Z', 'Y').to_euler()
     print(f'PANORAMA DEVICE {scene.cycles.device}', flush=True)
-    rooms.sort(key=lambda room: (room['id'] != 'unit-01--living', room['id']))
+    first = {name: index for index, name in enumerate(args.first or ['unit-01--living'])}
+    rooms.sort(key=lambda room: (first.get(room['id'], len(first)), room['id']))
     for room in rooms:
+        if args.only and room['id'] not in args.only:
+            continue
         if args.filter and args.filter not in room['id']:
             continue
         target = args.output / f"{room['id']}.jpg"
@@ -177,6 +218,8 @@ def main():
             continue
         started = time.perf_counter()
         rig.location = to_blender(room['origin'])
+        if args.styled:
+            scene.view_settings.exposure = 2.23 if room['kind'] == 'circulation' else 1.65
         scene.render.filepath = str(target.with_stem(target.stem + '.partial').resolve())
         bpy.ops.render.render(write_still=True)
         target.with_stem(target.stem + '.partial').replace(target)

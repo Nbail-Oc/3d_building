@@ -34,7 +34,7 @@ export function makeDetail(model) {
     textures.set(map,copy);
     return copy;
   }
-  const living=new Color('#f1e3d2'), bedroom=new Color('#ccd2be'), ceiling=new Color('#fff4df');
+  const living=new Color('#ede9e1'), bedroom=new Color('#e7dfd0'), ceiling=new Color('#f5f4f0');
   function material(surface) {
     if(materials.has(surface))return materials.get(surface);
     if(/^wall_.*(bedroom|living|dining)|^ceiling/.test(surface.name)){
