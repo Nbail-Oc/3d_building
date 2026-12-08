@@ -12,8 +12,6 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   orbit.zoomSpeed=.7;
   orbit.minPolarAngle=.30;
   orbit.maxPolarAngle=1.12;
-  orbit.minAzimuthAngle=-1.35;
-  orbit.maxAzimuthAngle=1.45;
   orbit.zoomToCursor=false;
   let activeBounds=bounds, activeZoom=1.06;
   const center=bounds.getCenter(new Vector3());
