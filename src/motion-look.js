@@ -52,15 +52,19 @@ export function makeMotionLook(camera, onStatus, onState) {
       onStatus?.('Motion sensors unavailable on this device. Use touch or mouse.');
       return { ok: false, reason: 'unsupported' };
     }
+    if (!window.isSecureContext) {
+      onStatus?.('Motion sensors require HTTPS. Open the HTTPS site to use Motion Mode.');
+      return { ok: false, reason: 'insecure' };
+    }
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         const result = await DeviceOrientationEvent.requestPermission();
         if (result !== 'granted') {
-          onStatus?.('Motion permission denied. Touch controls remain active.');
+          onStatus?.('Motion access blocked by browser. Reopen tab or allow Motion & Orientation in Safari.');
           return { ok: false, reason: 'denied' };
         }
       } catch {
-        onStatus?.('Motion permission blocked. Touch controls remain active.');
+        onStatus?.('Motion permission could not be requested. Touch controls remain active.');
         return { ok: false, reason: 'denied' };
       }
     }

@@ -108,15 +108,19 @@ function createTourMotion(viewer, showNotice) {
       showNotice('Motion sensors unavailable on this device. Touch drag remains active.');
       return;
     }
+    if (!window.isSecureContext) {
+      showNotice('Motion sensors require HTTPS. Open the HTTPS site to use Motion Mode.');
+      return;
+    }
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         const res = await DeviceOrientationEvent.requestPermission();
         if (res !== 'granted') {
-          showNotice('Motion permission denied. Touch drag remains active.');
+          showNotice('Motion access blocked by browser. Reopen tab or allow Motion & Orientation in Safari.');
           return;
         }
       } catch {
-        showNotice('Motion permission blocked. Touch drag remains active.');
+        showNotice('Motion permission could not be requested. Touch drag remains active.');
         return;
       }
     }

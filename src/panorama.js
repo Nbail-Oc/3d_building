@@ -1,16 +1,58 @@
 import {
-  BackSide, LinearFilter, Mesh, PerspectiveCamera, RepeatWrapping, Scene,
-  ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2,
+  BackSide, CanvasTexture, CircleGeometry, Group, LinearFilter, Mesh, MeshBasicMaterial,
+  PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, RingGeometry, Scene, ShaderMaterial,
+  SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3,
 } from 'three';
 
-export function makePanorama(invalidate, report) {
-  const base = new URL('panoramas/', new URL(import.meta.env.BASE_URL, document.baseURI));
+function makeMarkerLabel(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(24, 34, 28, 0.82)';
+  ctx.beginPath();
+  ctx.roundRect(16, 20, 480, 88, 44);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '600 32px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const label = text.length > 26 ? text.slice(0, 25) + '…' : text;
+  ctx.fillText(label, 256, 65);
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+}
+
+export function makePanorama(invalidate, report, onNavigate) {
+  const rootBase = new URL(import.meta.env.BASE_URL, document.baseURI);
+  const base = new URL('panoramas/', rootBase);
+  const tourBase = new URL('tour/', rootBase);
   const scene = new Scene();
   const view = new PerspectiveCamera(94, 1, .1, 12);
+  scene.add(view);
+
+  const reticleMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false });
+  const reticle = new Mesh(new RingGeometry(0.016, 0.025, 24), reticleMat);
+  reticle.position.set(0, 0, -2.0);
+  reticle.renderOrder = 10;
+  reticle.visible = false;
+  view.add(reticle);
+
+  const gazeRingMat = new MeshBasicMaterial({ color: 0x9fe0a6, transparent: true, opacity: 0.95, depthTest: false });
+  const gazeRing = new Mesh(new RingGeometry(0.028, 0.040, 32), gazeRingMat);
+  gazeRing.position.set(0, 0, -1.99);
+  gazeRing.renderOrder = 11;
+  gazeRing.visible = false;
+  view.add(gazeRing);
+
   const loader = new TextureLoader();
   const material = new ShaderMaterial({
     side: BackSide,
-    uniforms: {panorama: {value: null}, texel: {value: new Vector2()}, sharpen: {value: 0}, heading: {value: 0}},
+    uniforms: { panorama: { value: null }, texel: { value: new Vector2() }, sharpen: { value: 0 }, heading: { value: 0 } },
     vertexShader: `
       varying vec3 ray;
       void main(){
@@ -46,60 +88,177 @@ export function makePanorama(invalidate, report) {
   });
   const sphere = new Mesh(new SphereGeometry(6, 32, 20), material);
   scene.add(sphere);
-  let manifest, sequence = 0, roomId = null;
+
+  const hotspotGroup = new Group();
+  scene.add(hotspotGroup);
+  const hitTargets = [];
+  const raycaster = new Raycaster();
+  const centerNdc = new Vector2(0, 0);
+
+  let manifest, tourScenes, sequence = 0, roomId = null;
+  let vrActive = false, gazedSpot = null, gazeStart = 0, gazeTriggered = false;
+
+  function clearHotspots() {
+    for (const child of [...hotspotGroup.children]) {
+      child.traverse(o => {
+        o.geometry?.dispose();
+        if (o.material) {
+          o.material.map?.dispose();
+          o.material.dispose();
+        }
+      });
+      hotspotGroup.remove(child);
+    }
+    hitTargets.length = 0;
+    gazedSpot = null;
+    gazeStart = 0;
+    gazeTriggered = false;
+    gazeRing.visible = false;
+  }
+
+  function buildHotspots(spots = []) {
+    clearHotspots();
+    for (const spot of spots) {
+      if (!spot.sceneId) continue;
+      const yaw = (spot.yaw || 0) * Math.PI / 180;
+      const pitch = (spot.pitch || 0) * Math.PI / 180;
+      const r = 4.5;
+      const cosP = Math.cos(pitch);
+      const pos = new Vector3(r * cosP * Math.sin(yaw), r * Math.sin(pitch), -r * cosP * Math.cos(yaw));
+
+      const holder = new Group();
+      holder.position.copy(pos);
+      holder.lookAt(0, 0, 0);
+
+      const disc = new Mesh(
+        new CircleGeometry(0.26, 24),
+        new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false })
+      );
+      disc.renderOrder = 5;
+      disc.userData.sceneId = spot.sceneId;
+      holder.add(disc);
+      hitTargets.push(disc);
+
+      const tex = makeMarkerLabel(spot.text || spot.sceneId);
+      const pill = new Mesh(
+        new PlaneGeometry(1.3, 0.325),
+        new MeshBasicMaterial({ map: tex, transparent: true, depthTest: false })
+      );
+      pill.position.set(0, 0.38, 0);
+      pill.renderOrder = 6;
+      holder.add(pill);
+
+      hotspotGroup.add(holder);
+    }
+    hotspotGroup.visible = vrActive;
+  }
+
   function clear() {
     sequence++;
     roomId = null;
+    clearHotspots();
     material.uniforms.panorama.value?.dispose();
     material.uniforms.panorama.value = null;
     report('');
     invalidate();
   }
-  async function show(id,compare=false) {
+
+  async function show(id, compare = false) {
     clear();
     const current = sequence;
     report('Loading room panorama…');
     try {
-      manifest ??= fetch(new URL('manifest.json', base)).then(response => {
-        if (!response.ok) throw new Error('Panorama manifest unavailable');
-        return response.json();
-      }).catch(error => { manifest = null; throw error; });
-      const {rooms} = await manifest;
+      manifest ??= fetch(new URL('manifest.json', base)).then(r => r.ok ? r.json() : { rooms: {} }).catch(() => ({ rooms: {} }));
+      tourScenes ??= fetch(new URL('scenes.json', tourBase)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      const [{ rooms }, tour] = await Promise.all([manifest, tourScenes]);
       if (current !== sequence) return;
       const entry = rooms[id];
-      if (!entry) throw new Error('Room panorama unavailable');
-      const sample=compare?entry.sample:null;
-      const texture = await loader.loadAsync(new URL(sample?.file||entry.file, base).href);
+      const tourEntry = tour[id];
+      const sample = compare ? entry?.sample : null;
+      let texUrl;
+      if (sample?.file) texUrl = new URL(sample.file, base);
+      else if (tourEntry?.panorama) texUrl = new URL(tourEntry.panorama, tourBase);
+      else if (entry?.file) texUrl = new URL(entry.file, base);
+      else throw new Error('Room panorama unavailable');
+
+      const texture = await loader.loadAsync(texUrl.href);
       if (current !== sequence) { texture.dispose(); return; }
       texture.colorSpace = SRGBColorSpace;
       texture.wrapS = RepeatWrapping;
       texture.generateMipmaps = false;
       texture.minFilter = LinearFilter;
-      const {width,height}=texture.image;
-      material.uniforms.texel.value.set(1/width,1/height);
-      material.uniforms.sharpen.value=width<2400?.3:0;
-      material.uniforms.heading.value=(sample?.heading||0)/360;
+      const { width, height } = texture.image;
+      material.uniforms.texel.value.set(1 / width, 1 / height);
+      material.uniforms.sharpen.value = width < 2400 ? .3 : 0;
+      material.uniforms.heading.value = (sample?.heading || 0) / 360;
       material.uniforms.panorama.value = texture;
       roomId = id;
-      report(sample?sample.label:'');
+      buildHotspots(tourEntry?.hotSpots || []);
+      report(sample ? sample.label : '');
       invalidate();
     } catch {
       if (current === sequence) report('Showing the live 3D room while the photo is unavailable.');
     }
   }
+
+  function stepGaze(now) {
+    if (!vrActive || !roomId || !hitTargets.length) {
+      gazeRing.visible = false;
+      return;
+    }
+    raycaster.setFromCamera(centerNdc, view);
+    const hits = raycaster.intersectObjects(hitTargets, false);
+    const target = hits[0]?.object?.userData?.sceneId || null;
+    if (target && target === gazedSpot) {
+      const elapsed = now - gazeStart;
+      const progress = Math.min(1, elapsed / 2000);
+      gazeRing.visible = true;
+      gazeRing.scale.setScalar(0.75 + progress * 0.55);
+      if (elapsed >= 2000 && !gazeTriggered) {
+        gazeTriggered = true;
+        gazeRing.visible = false;
+        onNavigate?.(target);
+      }
+    } else {
+      gazedSpot = target;
+      gazeStart = now;
+      gazeTriggered = false;
+      gazeRing.visible = false;
+    }
+  }
+
+  function selectGazed() {
+    if (gazedSpot && !gazeTriggered) {
+      gazeTriggered = true;
+      gazeRing.visible = false;
+      onNavigate?.(gazedSpot);
+    }
+  }
+
   return {
-    show, clear,
-    get roomId(){ return roomId; },
-    render(renderer, camera) {
+    show, clear, scene, view, stepGaze, selectGazed,
+    get roomId() { return roomId; },
+    setVrMode(enabled) {
+      vrActive = enabled;
+      reticle.visible = enabled;
+      hotspotGroup.visible = enabled;
+      if (!enabled) {
+        gazedSpot = null;
+        gazeRing.visible = false;
+      }
+      invalidate();
+    },
+    render(renderer, camera, effect = null) {
       if (!roomId) return false;
-      if(view.aspect!==camera.aspect){
-        view.aspect=camera.aspect;
-        const vertical=2*Math.atan(Math.tan(52*Math.PI/180)/view.aspect)*180/Math.PI;
-        view.fov=Math.min(94,Math.max(52,vertical));
+      if (!effect && !renderer.xr.isPresenting && view.aspect !== camera.aspect) {
+        view.aspect = camera.aspect;
+        const vertical = 2 * Math.atan(Math.tan(52 * Math.PI / 180) / view.aspect) * 180 / Math.PI;
+        view.fov = Math.min(94, Math.max(52, vertical));
         view.updateProjectionMatrix();
       }
-      view.quaternion.copy(camera.quaternion);
-      renderer.render(scene, view);
+      if (!renderer.xr.isPresenting) view.quaternion.copy(camera.quaternion);
+      if (effect) effect.render(scene, view);
+      else renderer.render(scene, view);
       return true;
     },
   };

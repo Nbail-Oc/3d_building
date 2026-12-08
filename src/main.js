@@ -22,6 +22,7 @@ import { makeOutdoorSky } from './outdoor-sky.js';
 import { furnishDetails } from './decor.js';
 import { makeWalkthroughBake } from './walkthrough-bake.js';
 import { makeMotionLook } from './motion-look.js';
+import { makeVr } from './vr.js';
 import { makePanorama } from './panorama.js';
 import wallCaps from './wall-caps.json';
 
@@ -135,10 +136,23 @@ async function boot(){
   let queuedEntry;
   let panorama=false;
   const usePhotos=!['plan','model','furnished','quality'].some(key=>query.has(key));
+  let vr;
   const photo=makePanorama(()=>{dirty=true;}, message=>{
     const status=ui('pano-status');
     status.hidden=!message;
     status.textContent=message;
+  }, nextId=>{
+    const nextRoom=index.byId.get(nextId);
+    if(!nextRoom||transitioning)return;
+    transitioning=true;
+    fade(()=>{
+      focusRoom=nextRoom;
+      display.walk(nextRoom);
+      isolation.walk(index.groups.get(nextRoom.unit));
+      photo.show(nextRoom.id,query.get('pano-source')==='sample');
+      syncLabels();
+      dirty=true;
+    });
   });
   let ceilingVisible=plan.viewer?.first_person_ceiling??true;
   let menu=null;
@@ -179,6 +193,24 @@ async function boot(){
     if(motionLook.active)motionLook.disable();
     else await motionLook.enable();
     if(mode==='walk')canvas.focus({preventScroll:true});
+  });
+  vr=makeVr(renderer,photo,motionLook,(active)=>{
+    ui('vr-toggle').setAttribute('aria-pressed',String(active));
+    ui('vr-toggle').textContent=active?'Exit VR':'VR';
+    dirty=true;
+  },message=>{
+    const status=ui('pano-status');
+    status.hidden=!message;
+    status.textContent=message||'';
+    if(message)setTimeout(()=>{if(status.textContent===message)status.hidden=true;},3200);
+  });
+  ui('vr-toggle').addEventListener('click',async()=>{
+    if(mode!=='walk')return;
+    if(!panorama)setPanorama(true);
+    await vr.toggle();
+    syncLabels();
+    resize();
+    canvas.focus({preventScroll:true});
   });
   ui('recenter-view').addEventListener('click',()=>{
     motionLook.recenter();
@@ -323,6 +355,7 @@ async function boot(){
   function back(){
     if(mode!=='walk'||transitioning)return;
     transitioning=true;
+    vr.exit();
     motionLook.disable();
     walker.stop();
     fade(()=>{
@@ -368,8 +401,9 @@ async function boot(){
     const camera=visualCameras[mode];
     const moved=savedPosition.distanceToSquared(camera.position)>1e-8 ||
       Math.abs(savedRotation.dot(camera.quaternion))<1-1e-10;
-    if(dirty||moved||camera!==previousCamera){
+    if(vr.active||dirty||moved||camera!==previousCamera){
       const overview=mode==='menu';
+      if(vr.active)photo.stepGaze(now);
       sky.update(!overview?camera:null);
       const action=mode==='walk'&&!panorama?operable.target(walkCamera,focusRoom,collider):null;
       const hint=action?`${action.open?'Close':'Open'} ${action.sliding?'balcony slider':'door'}`:'';
@@ -396,13 +430,13 @@ async function boot(){
         }
       } else continuousFrames=0;
       const ratio=viewingPhoto?photoScale:mode==='walk'?walkScale:(isolation.activeUnit?nativeScale:Math.min(nativeScale,1.25));
-      if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+      if(!renderer.xr.isPresenting&&renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
       if(overview){
         const background=scene.background;
         scene.background=null;
         renderer.render(scene,camera);
         scene.background=background;
-      } else if(!panorama||!photo.render(renderer,camera)){
+      } else if(!panorama||!photo.render(renderer,camera,vr.effect)){
         renderer.render(scene,camera);
       }
       previousCamera=camera;
@@ -419,6 +453,7 @@ async function boot(){
       get mode(){return mode;},get currentRoom(){return focusRoom?.id;},
       get bakedZones(){return bake?.loadedZones||[];},
       get photoRoom(){return photo.roomId;},
+      get vrMode(){return vr.mode;},
       get renderCount(){return renderCount;},
       get openings(){return operable.states;},
       get renderStats(){return {...renderer.info.render};},
