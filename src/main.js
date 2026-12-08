@@ -29,15 +29,26 @@ const motion=seconds=>matchMedia('(prefers-reduced-motion:reduce)').matches?0:se
 const canvas=ui('scene');
 const fullscreen=ui('fullscreen');
 const menuToggle=ui('menu-toggle');
+const setMenuOpen=open=>{
+  document.body.classList.toggle('menu-open',open);
+  menuToggle.setAttribute('aria-expanded',String(open));
+  menuToggle.textContent=open?'\u2715':'\u2630';
+};
 if(!document.fullscreenEnabled)fullscreen.hidden=true;
 else fullscreen.hidden=false;
 fullscreen.addEventListener('click',()=>{
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   else document.documentElement.requestFullscreen().catch(()=>{});
 });
-menuToggle.addEventListener('click',()=>{
-  const open=document.body.classList.toggle('menu-open');
-  menuToggle.setAttribute('aria-expanded',String(open));
+menuToggle.addEventListener('click',()=>setMenuOpen(!document.body.classList.contains('menu-open')));
+ui('topbar').addEventListener('click',event=>{
+  if(event.target.closest('#back,#mode-vr'))setMenuOpen(false);
+});
+document.addEventListener('pointerdown',event=>{
+  if(document.body.classList.contains('menu-open')&&!event.target.closest('#topbar,#menu-toggle'))setMenuOpen(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.body.classList.contains('menu-open'))setMenuOpen(false);
 });
 async function boot(){
   const query=new URLSearchParams(location.search);
@@ -222,16 +233,17 @@ async function boot(){
     else await motionLook.enable();
     if(mode==='walk')canvas.focus({preventScroll:true});
   });
+  const portraitLayout=matchMedia('(max-width:720px) and (orientation:portrait)');
   function syncChrome(){
     const isFs=Boolean(document.fullscreenElement);
-    const collapsed=isFs||Boolean(vr?.active);
+    const collapsed=isFs||Boolean(vr?.active)||portraitLayout.matches;
     document.body.classList.toggle('is-collapsed',collapsed);
-    if(!collapsed)document.body.classList.remove('menu-open');
+    setMenuOpen(collapsed&&document.body.classList.contains('menu-open'));
     menuToggle.hidden=!collapsed;
-    menuToggle.setAttribute('aria-expanded',String(document.body.classList.contains('menu-open')));
     fullscreen.textContent=isFs?'Exit fullscreen':'Fullscreen';
   }
   document.addEventListener('fullscreenchange',syncChrome);
+  portraitLayout.addEventListener('change',syncChrome);
 
   vr=makeVr(renderer,photo,motionLook,(active)=>{
     ui('mode-vr').setAttribute('aria-pressed',String(active));
