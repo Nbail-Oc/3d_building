@@ -134,6 +134,14 @@ async function boot(){
   const roomLabels=makeRoomLabels(scene,renderer,index);
   const isolation=makeUnitIsolation(renderer,model,index,roomLabels,motion,()=>{dirty=true;});
   applyOverviewWallThemes(model);
+  model.getObjectByName('unit-01--dining--table')?.traverse(object=>{
+    if(!object.isMesh||object.material.metalness<.9)return;
+    object.material=object.material.clone();
+    object.material.metalness=0;
+    object.material.metalnessMap=null;
+    object.material.roughness=.58;
+    if(!object.material.map)object.material.color.set('#563823');
+  });
   const detail=makeDetail(model);
   let mode='menu',transitioning=false,last=0,focusRoom=null,returnFocus=null,labelsVisible=true,tourArmed=query.get('tour')==='1';
   let queuedEntry;
@@ -222,6 +230,7 @@ async function boot(){
     detail.setOverview(!unitId);
     syncOverviewDetail(!unitId);
     const targetBounds=isolation.setUnit(unitId,{animate:animate&&Boolean(unitId)});
+    lights.update(mode,mode==='menu'&&unitId==='unit-01');
     if(menu){
       if(targetBounds) menu.focusBounds(targetBounds,!animate,.96);
       else menu.focusBounds(bounds,!animate,1.06);
@@ -234,7 +243,7 @@ async function boot(){
   function applyLighting(){
     const walking=mode==='walk';
     renderer.toneMapping=walking?AgXToneMapping:ACESFilmicToneMapping;
-    lights.update(mode);
+    lights.update(mode,!walking&&isolation.activeUnit==='unit-01');
     dirty=true;
   }
   menu=makeMenu(menuCamera,canvas,index,bounds,{...display,enter,
@@ -512,6 +521,14 @@ async function boot(){
   let previousCamera=null,lastRender=0,renderCount=0,benchmarking=false;
   let actionHint='';
   let frameAverage=16.7,continuousFrames=0,walkScale=nativeScale;
+  const stats=ui('viewer-stats');
+  const statsButtons=[ui('overview-stats'),ui('walk-stats')];
+  for(const button of statsButtons)button.onclick=()=>{
+    stats.hidden=!stats.hidden;
+    for(const control of statsButtons)control.setAttribute('aria-expanded',String(!stats.hidden));
+    dirty=true;
+  };
+  let statsTime=0;
   renderer.setAnimationLoop(now=>{
     if(benchmarking)return;
     const dt=last?Math.min(.075,(now-last)/1000):0;
@@ -521,6 +538,18 @@ async function boot(){
     const camera=visualCameras[mode];
     const moved=savedPosition.distanceToSquared(camera.position)>1e-8 ||
       Math.abs(savedRotation.dot(camera.quaternion))<1-1e-10;
+    if(!stats.hidden&&now-statsTime>300){
+      const {calls,triangles}=renderer.info.render;
+      const timing=now-lastRender<400&&performanceSamples.length
+        ? performanceSamples.reduce((a,b)=>a+b,0)/performanceSamples.length : 0;
+      stats.textContent=[
+        timing ? `${(1000/timing).toFixed(0)} FPS · ${timing.toFixed(1)} ms` : 'Idle',
+        `${canvas.width} × ${canvas.height} · WebGL 2`,
+        `${calls} draws · ${triangles.toLocaleString()} triangles`,
+        `${renderer.info.memory.textures} textures · ${renderer.info.memory.geometries} geometries`,
+      ].join('\n');
+      statsTime=now;
+    }
     if(vr.active||dirty||moved||camera!==previousCamera){
       const overview=mode==='menu';
       if(vr.active)photo.stepGaze(now);

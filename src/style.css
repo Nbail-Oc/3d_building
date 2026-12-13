@@ -102,6 +102,8 @@ button:hover,.overview-home:hover{background:#e8efe6!important}
 .location small{color:var(--muted)}
 .walk-controls{position:absolute;display:flex;bottom:17px;left:17px;right:17px;align-items:center;gap:12px;color:#263a2d}
 .walk-controls>span{background:#faf9f0ee;border-radius:5px;padding:8px}
+.viewport-stats{position:absolute;top:110px;right:17px;z-index:4;margin:0;padding:10px 12px;border-radius:6px;background:#182d22ed;color:#fff;font:12px/1.5 monospace;pointer-events:none}
+#overview-stats{pointer-events:auto}
 kbd{display:inline-block;background:#eeeee6;border-radius:3px;border:1px solid #d4d7cb;padding:1px 4px;margin-right:2px;font:inherit}
 .crosshair{position:absolute;top:50%;left:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 1px 1px #27352a}
 .touch-hint,.joystick{display:none}

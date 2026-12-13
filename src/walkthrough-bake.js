@@ -75,6 +75,7 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate, lightingB
   const upgraded = room => lightingButton && room?.unit === '01';
   let active, unitLighting, pendingLighting;
   let walkLighting = true;
+  let balconyContext, pendingContext;
 
   function prepareLighting(room) {
     if (!upgraded(room) || unitLighting) return;
@@ -182,6 +183,27 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate, lightingB
       if (useUnitLighting) unitLighting.setRoom(active.id);
     }
     if (lightingButton) lightingButton.hidden = !useUnitLighting;
+    const wantsContext = useUnitLighting && active.kind === 'balcony';
+    if (wantsContext && !balconyContext && !pendingContext) {
+      pendingContext = read('unit-02', false).then(root => {
+        if (!walkLighting || active?.unit !== '01' || active.kind !== 'balcony' || loaded.has('unit-02')) {
+          dispose(root);
+          return;
+        }
+        balconyContext = root;
+        scene.add(root);
+        root.visible = true;
+        invalidate();
+      }).catch(error => console.warn('Distant balcony geometry unavailable.', error))
+        .finally(() => { pendingContext = null; });
+    }
+    if (balconyContext) {
+      if (wantsContext) balconyContext.visible = !loaded.has('unit-02');
+      else {
+        dispose(balconyContext);
+        balconyContext = null;
+      }
+    }
     const otherUnits = [...loaded.keys()].filter(key => key !== 'common' && key !== zone)
       .sort((a,b) => used.get(b)-used.get(a));
     const spareCount = zone === 'common' ? 2 : 1;

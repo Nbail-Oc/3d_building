@@ -22,6 +22,9 @@ try {
   await lighting.waitFor({ state: 'visible', timeout: 60000 });
   assert.equal(await location.innerText(), 'Living');
   assert.equal(await lighting.textContent(), 'Normal');
+  await page.locator('#walk-stats').click();
+  await page.waitForFunction(() => document.querySelector('#viewer-stats').textContent.includes('triangles'));
+  await page.locator('#walk-stats').click();
   await page.screenshot({ path: 'test-results/unit-01-normal.png' });
   await lighting.click();
   await page.waitForFunction(() => document.querySelector('#room-lighting').getAttribute('aria-pressed') === 'true');
@@ -46,12 +49,17 @@ try {
       await page.screenshot({ path: `test-results/unit-01-${room}.png` });
     } else await page.waitForTimeout(150);
   }
+  assert(requests.some(url => url.endsWith('/styled-baked/unit-02.glb')));
   await page.locator('#back').click();
   await page.locator('#walk-hud').waitFor({ state: 'hidden' });
+  await page.locator('#overview-stats').click();
+  await page.waitForFunction(() => !document.querySelector('#viewer-stats').hidden);
+  await page.locator('#overview-stats').click();
 
   requests.length = 0;
   await open('unit-02--living');
   await page.locator('#walk-hud').waitFor({ state: 'visible', timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('#location').textContent === 'Living');
   assert.equal(await location.innerText(), 'Living');
   assert.equal(await lighting.isVisible(), false);
   assert(requests.some(url => url.endsWith('/styled-detail/unit-02.glb')));

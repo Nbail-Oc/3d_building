@@ -10,10 +10,11 @@ export function makeLighting(scene, renderer, bounds) {
   scene.add(sky, sun, sun.target);
 
   return {
-    update(mode) {
+    update(mode, unitOneOverview = false) {
       const overview = mode === 'menu';
-      sky.intensity = overview ? 0.92 : 0.74;
-      sun.intensity = overview ? 1.32 : 0.72;
+      sky.intensity = unitOneOverview ? .61 : overview ? .92 : .74;
+      sun.intensity = unitOneOverview ? 1.56 : overview ? 1.32 : .72;
+      sun.color.set(unitOneOverview ? '#ffd49f' : '#fff4e0');
       scene.environmentIntensity = overview ? 0.48 : 0.68;
       scene.background.set('#dce4dc');
       renderer.toneMappingExposure = overview ? 1.04 : 1.46;

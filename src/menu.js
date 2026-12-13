@@ -54,7 +54,7 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
     const needed=frameDistance(activeBounds,center,direction,1.12);
     homeTarget.copy(center);
     homeCamera.copy(center).addScaledVector(direction,needed*activeZoom);
-    orbit.minDistance=2.5;
+    orbit.minDistance=targetBounds!==bounds ? Math.max(2.5,needed*.52) : 2.5;
     orbit.maxDistance=needed*1.85;
     panLimit.set(size.x*.52,Math.max(.7,size.y*.55),size.z*.52);
     panMin.copy(panLimit).negate();

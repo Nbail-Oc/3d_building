@@ -26,6 +26,17 @@ export async function makeOpenings(model, index, plan, duration, invalidate) {
   });
   const wood = new MeshStandardMaterial({color: '#825c40', roughness: .46});
   const frameWood = new MeshStandardMaterial({color: '#6b4933', roughness: .48});
+  let oakMap;
+  model.traverse(object => {
+    if (!oakMap && /oak-floor/i.test(object.material?.name || '')) oakMap=object.material.map;
+  });
+  const unitDoor=wood.clone();
+  const unitDoorFrame=frameWood.clone();
+  for(const surface of [unitDoor,unitDoorFrame]){
+    surface.map=oakMap||null;
+    surface.color.set(oakMap?'#c49a72':'#906344');
+    surface.roughness=.54;
+  }
   const metal = new MeshStandardMaterial({color: '#b59e7a', metalness: .84, roughness: .26});
   const aluminum = new MeshStandardMaterial({color: '#394543', metalness: .55, roughness: .38});
   const parts = [];
@@ -108,7 +119,8 @@ export async function makeOpenings(model, index, plan, duration, invalidate) {
         }
       }
       const frame=frameSrc.clone();
-      frame.material=frameWood;
+      const upgraded=opening.id.startsWith('unit-01--');
+      frame.material=upgraded?unitDoorFrame:frameWood;
       frame.scale.set(width,height/2.1,((profile?.depth_m??.112)+.012)/.08);
       frame.castShadow=true;
       frame.receiveShadow=true;
@@ -132,7 +144,7 @@ export async function makeOpenings(model, index, plan, duration, invalidate) {
       swing=side*swingSide*Math.PI*.53;
       const door=leafSrc.clone(true);
       const sx=leafWidth/.836, sy=doorHeight/2.01;
-      door.material=wood;
+      door.material=upgraded?unitDoor:wood;
       door.castShadow=true;
       door.receiveShadow=true;
       door.scale.set(sx,sy,1);
@@ -147,6 +159,18 @@ export async function makeOpenings(model, index, plan, duration, invalidate) {
       const pivot=new Group();
       if(side<0)pivot.rotation.y=Math.PI;
       pivot.add(door);
+      if(upgraded){
+        for(const side of [-1,1]){
+          for(const y of [doorHeight*.29,doorHeight*.73]){
+            const rail=leafWidth*.79;
+            for(const offset of [-1,1]){
+              box(pivot,unitDoorFrame,rail,.021,.008,-leafWidth*.5,y+offset*doorHeight*.16,side*.023);
+              box(pivot,unitDoorFrame,.021,doorHeight*.32,.008,-leafWidth*.5+offset*rail*.5,y,side*.023);
+            }
+          }
+        }
+        batch(pivot);
+      }
       leaf.add(pivot);
     }
     leaf.position.x=origin;

@@ -1,5 +1,6 @@
 import { EquirectangularReflectionMapping, NoColorSpace, TextureLoader, Vector2 } from 'three';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+import { applyPlasterToMaterial, injectWorldPlasterUvs } from './plaster.js';
 
 export async function loadUnitLighting(loader, layer, base, room, button, invalidate) {
   const url = name => new URL(name, base).href;
@@ -30,12 +31,15 @@ export async function loadUnitLighting(loader, layer, base, room, button, invali
     const key = part + object.material.uuid;
     if (!materials.has(key)) {
       const material = object.material.clone();
+      const plaster = /wall art|warm plaster|plaster|satin-sand-wall|ceiling/i.test(material.name)
+        ? applyPlasterToMaterial(material, 'unit-01', material.name === 'fine-plaster-154' ? 'ceiling' : '') : null;
       const scale = { value: 1 };
       material.toneMapped = false;
       for (const map of [material.map, material.normalMap, material.roughnessMap]) {
         if (map) map.anisotropy = 4;
       }
       material.onBeforeCompile = shader => {
+        if (plaster) injectWorldPlasterUvs(shader, typeof plaster === 'object' ? plaster : null);
         Object.assign(shader.uniforms, { unitBakeScale: scale, unitExposure: exposure, unitGrade: grade });
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
           #include <common>
@@ -56,7 +60,7 @@ export async function loadUnitLighting(loader, layer, base, room, button, invali
           gl_FragColor.rgb = max(vec3(0.0), graded * mix(1.0, smoothstep(0.0, 0.58, luma), unitGrade.y));
         `);
       };
-      material.customProgramCacheKey = () => 'unit-01-baked-lighting';
+      material.customProgramCacheKey = () => `unit-01-baked-lighting-${typeof plaster === 'object' ? 'mural' : plaster || 'material'}`;
       materials.set(key, { material, part, scale });
     }
     object.material = materials.get(key).material;
@@ -104,6 +108,13 @@ export async function loadUnitLighting(loader, layer, base, room, button, invali
     for (const [key, request] of [...reflectionMaps].slice(0, -4)) {
       reflectionMaps.delete(key);
       request.then(texture => texture.dispose(), () => {});
+    }
+    for (const [profileName, request] of loaded) {
+      if (profileName === name) continue;
+      loaded.delete(profileName);
+      request.then(previousMaps => {
+        for (const { map } of Object.values(previousMaps)) map.dispose();
+      }, () => {});
     }
     const vibrant = name === 'vibrant';
     selected = name;

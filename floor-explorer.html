@@ -68,6 +68,7 @@
         </div>
       </div>
       <div id="tooltip" class="tooltip" hidden></div>
+      <pre id="viewer-stats" class="viewport-stats" hidden></pre>
       <div id="menu-tools" class="menu-tools" hidden>
         <span class="hint desktop-hint">Drag to orbit <b>·</b> Scroll to zoom</span>
         <span class="hint touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span>
@@ -75,6 +76,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9a8 8 0 1 1-.5 5m.5-5V4m0 5h5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Reset view</span>
         </button>
+        <button id="overview-stats" class="label-toggle" type="button" aria-expanded="false" aria-controls="viewer-stats">Stats</button>
       </div>
       <div id="touch-preview" class="touch-preview" hidden></div>
       <div id="walk-hud" class="walk-hud" hidden>
@@ -88,6 +90,7 @@
           <button id="look" type="button">Capture mouse</button>
           <button id="ceiling-toggle" type="button" aria-pressed="false">Ceiling</button>
           <button id="room-lighting" class="label-toggle" type="button" aria-label="Vibrant lighting" aria-pressed="false" hidden>Normal</button>
+          <button id="walk-stats" class="label-toggle" type="button" aria-expanded="false" aria-controls="viewer-stats">Stats</button>
           <span class="desktop-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move <b>·</b> <kbd>Shift</kbd> Faster <b>·</b> <kbd>Esc</kbd> <span class="drag-copy">Back</span><span class="mouse-copy">Release mouse</span></span>
           <span class="touch-hint">Joystick to move <b>·</b> Drag to look</span>
         </div>
