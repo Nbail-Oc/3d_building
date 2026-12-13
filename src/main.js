@@ -132,16 +132,24 @@ async function boot(){
   const outdoorViews=new Map(index.rooms.map(room=>[room.id,index.openings.filter(opening=>
     opening.connects.includes(room.id)&&['window','sliding'].includes(opening.kind))]));
   const roomLabels=makeRoomLabels(scene,renderer,index);
-  const isolation=makeUnitIsolation(renderer,model,index,roomLabels,motion,()=>{dirty=true;});
-  applyOverviewWallThemes(model);
-  model.getObjectByName('unit-01--dining--table')?.traverse(object=>{
-    if(!object.isMesh||object.material.metalness<.9)return;
+  let tableWood;
+  model.traverse(object=>{
+    if(!tableWood&&/^oak-floor/i.test(object.material?.name||''))tableWood=object.material.map;
+  });
+  index.objects.get('unit-01--dining--table')?.traverse(object=>{
+    if(!object.isMesh)return;
     object.material=object.material.clone();
+    object.material.map=tableWood||null;
     object.material.metalness=0;
     object.material.metalnessMap=null;
     object.material.roughness=.58;
-    if(!object.material.map)object.material.color.set('#563823');
+    object.material.roughnessMap=null;
+    object.material.aoMap=null;
+    object.material.normalMap=null;
+    object.material.color.set(tableWood?'#c09b76':'#754d33');
   });
+  const isolation=makeUnitIsolation(renderer,model,index,roomLabels,motion,()=>{dirty=true;});
+  applyOverviewWallThemes(model);
   const detail=makeDetail(model);
   let mode='menu',transitioning=false,last=0,focusRoom=null,returnFocus=null,labelsVisible=true,tourArmed=query.get('tour')==='1';
   let queuedEntry;
