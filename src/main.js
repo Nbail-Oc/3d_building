@@ -65,10 +65,11 @@ async function boot(){
   let dirty=true;
   setPlasterInvalidate(()=>{dirty=true;});
   const walkCamera=new PerspectiveCamera(63,1,.035,115);
-  const bake=makeWalkthroughBake(scene,walkCamera,query.get('detail')!=='0',()=>{dirty=true;});
+  const roomLighting=query.has('model')||query.has('plan')||query.get('furnished')==='off' ? null : ui('room-lighting');
+  const bake=makeWalkthroughBake(scene,walkCamera,query.get('detail')!=='0',()=>{dirty=true;},roomLighting);
   const directRoomId=query.get('room');
   const directUnit=directRoomId?.match(/^unit-(0[1-4])--/)?.[1];
-  const initialBake=directRoomId&&bake.prepare({unit:directUnit})
+  const initialBake=directRoomId&&bake.prepare({unit:directUnit,id:directRoomId},query.get('tour')!=='1')
     .catch(error=>console.warn('Baked entry unavailable.',error));
   const {plan,model}=await loadFloor(renderer,loading);
   {
@@ -373,6 +374,7 @@ async function boot(){
   });
   function setPanorama(value){
     panorama=value;
+    bake.setWalkLighting(!value);
     walker.setPanorama(value);
     ui('walk-hud').classList.toggle('panorama',value);
     if(value&&focusRoom)photo.show(focusRoom.id);
@@ -425,11 +427,11 @@ async function boot(){
     if(!spawn){display.error(`No safe starting point in ${room.name}.`);return;}
     transitioning=true;
     returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
-    if(bake&&!bake.ready(room)){
+    if(bake&&!bake.ready(room,!panoramic)){
       ui('viewport').setAttribute('aria-busy','true');
       ui('loading').hidden=false;
       loading(undefined,`Preparing ${room.name}`);
-      await bake.prepare(room).catch(error=>console.warn('Using the interactive floor.',error));
+      await bake.prepare(room,!panoramic).catch(error=>console.warn('Using the interactive floor.',error));
       ui('loading').hidden=true;
       ui('viewport').setAttribute('aria-busy','false');
     }
@@ -440,6 +442,7 @@ async function boot(){
       setArchitecture(true);
       syncLabels();
       display.mode(mode);
+      bake.setWalkLighting(!panoramic);
       walker.start(spawn,room);
       if(room.kind==='living'){
         const glazing=outdoorViews.get(room.id)?.find(opening=>opening.kind==='sliding');

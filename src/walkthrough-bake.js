@@ -1,4 +1,4 @@
-import { DoubleSide, MeshBasicMaterial } from 'three';
+import { Box3, DoubleSide, MeshBasicMaterial } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { applyPlasterToMaterial, injectWorldPlasterUvs } from './plaster.js';
@@ -65,16 +65,32 @@ function applyLightmap(material, zone = '') {
       : plasterRes ? 'walk-lightmap-plaster-v2' : 'walk-lightmap-v2';
 }
 
-export function makeWalkthroughBake(scene, camera, detail, invalidate) {
+export function makeWalkthroughBake(scene, camera, detail, invalidate, lightingButton) {
   const sources = new WeakMap();
   const draco = new DRACOLoader().setDecoderPath(new URL('decoders/draco/', base).href).setWorkerLimit(2);
   const loader = new GLTFLoader().setDRACOLoader(draco);
   const pending = new Map(), loaded = new Map(), used = new Map();
-  const doorBoxes = [];
+  const doorBoxes = [], sliderBoxes = [];
   const zoneFor = room => room?.unit ? `unit-${room.unit}` : 'common';
-  let active;
-  function cleanDoors(root) {
-    if (!doorBoxes.length) return;
+  const upgraded = room => lightingButton && room?.unit === '01';
+  let active, unitLighting, pendingLighting;
+  let walkLighting = true;
+
+  function prepareLighting(room) {
+    if (!upgraded(room) || unitLighting) return;
+    pendingLighting ??= import('./unit-01-lighting.js')
+      .then(({ loadUnitLighting }) => loadUnitLighting(loader, layer, new URL('unit-01-lighting/', base), room.id, lightingButton, invalidate))
+      .then(pilot => {
+        unitLighting = pilot;
+        cleanDoors(pilot.root, true);
+        scene.add(pilot.root);
+        sync();
+      }).catch(error => console.warn('Using the existing Unit 1 bake.', error))
+      .finally(() => { pendingLighting = null; });
+    return pendingLighting;
+  }
+  function cleanDoors(root, pilot = false) {
+    if (!doorBoxes.length && (!pilot || !sliderBoxes.length)) return;
     root.traverse(object => {
       if (!object.isMesh || object.userData.doorsCleaned) return;
       const name = object.material?.name || '';
@@ -83,6 +99,9 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
         object.userData.doorsCleaned = true;
       } else if (/door-wood|frame-painted-timber|Scandinavian metal/i.test(name)) {
         stripDoorHardware(object, doorBoxes);
+        object.userData.doorsCleaned = true;
+      } else if (pilot && /frame-satin-aluminum/i.test(name)) {
+        stripDoorHardware(object, sliderBoxes);
         object.userData.doorsCleaned = true;
       }
     });
@@ -152,10 +171,17 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
   function sync() {
     const zone = zoneFor(active);
     const ready = Boolean(active && loaded.has('common') && loaded.has(zone));
+    const useUnitLighting = Boolean(ready && walkLighting && unitLighting && upgraded(active));
     camera.layers.set(ready ? layer : 0);
     for (const [key, root] of loaded) {
-      root.visible = ready && (key === zone || key === 'common' || zone === 'common' || active.kind === 'balcony');
+      root.visible = ready && !(key === zone && useUnitLighting) &&
+        (key === zone || key === 'common' || zone === 'common' || active.kind === 'balcony');
     }
+    if (unitLighting) {
+      unitLighting.root.visible = useUnitLighting;
+      if (useUnitLighting) unitLighting.setRoom(active.id);
+    }
+    if (lightingButton) lightingButton.hidden = !useUnitLighting;
     const otherUnits = [...loaded.keys()].filter(key => key !== 'common' && key !== zone)
       .sort((a,b) => used.get(b)-used.get(a));
     const spareCount = zone === 'common' ? 2 : 1;
@@ -167,15 +193,21 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
     invalidate();
   }
 
-  function prepare(room) {
+  function prepare(room, useLighting = walkLighting) {
     const zone = zoneFor(room);
     used.set(zone, performance.now());
-    return Promise.all([load('common'), load(zone)]);
+    return Promise.all([load('common'), load(zone), useLighting ? prepareLighting(room) : null]);
   }
 
   return {
     install(model, sky, openings = []) {
       for (const op of openings) {
+        if (lightingButton && op.kind === 'sliding' && op.id.startsWith('unit-01--')) {
+          for (const frame of op.node.children.filter(child => child.userData.kind === 'opening-frame')) {
+            const { min, max } = new Box3().setFromObject(frame).expandByScalar(.015);
+            sliderBoxes.push({ minX: min.x, maxX: max.x, minY: min.y, maxY: max.y, minZ: min.z, maxZ: max.z });
+          }
+        }
         if (op.kind !== 'door') continue;
         const pad = op.width * 0.52;
         doorBoxes.push({
@@ -185,6 +217,7 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
         });
       }
       for (const root of loaded.values()) cleanDoors(root);
+      if (unitLighting) cleanDoors(unitLighting.root, true);
       sky.layers.enable(layer);
       scene.traverse(object => { if (object.isLight) object.layers.enable(layer); });
       model.traverse(object => {
@@ -193,7 +226,16 @@ export function makeWalkthroughBake(scene, camera, detail, invalidate) {
       });
     },
     prepare,
-    ready(room) { return loaded.has('common') && loaded.has(zoneFor(room)); },
+    ready(room, useLighting = walkLighting) {
+      return loaded.has('common') && loaded.has(zoneFor(room)) &&
+        (!useLighting || !upgraded(room) || Boolean(unitLighting));
+    },
+    setWalkLighting(enabled) {
+      if (walkLighting === enabled) return;
+      walkLighting = enabled;
+      sync();
+      if (enabled) prepareLighting(active);
+    },
     show(room) {
       active = room;
       sync();

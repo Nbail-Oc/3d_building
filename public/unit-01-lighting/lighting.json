@@ -1,0 +1,70 @@
+{
+  "normal": {
+    "maps": {
+      "shell": {
+        "texture": "normal-shell.webp",
+        "linearRange": 3,
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      "furniture": {
+        "texture": "normal-furniture.webp",
+        "linearRange": 3,
+        "size": [
+          3072,
+          3072
+        ]
+      }
+    },
+    "probes": {
+      "unit-01--bedroom-primary": "normal-bedroom-primary-reflection.exr",
+      "unit-01--bedroom-outer": "normal-bedroom-outer-reflection.exr",
+      "unit-01--bedroom-inner": "normal-bedroom-inner-reflection.exr",
+      "unit-01--toilet-upper": "normal-toilet-upper-reflection.exr",
+      "unit-01--toilet-common": "normal-toilet-common-reflection.exr",
+      "unit-01--toilet-primary": "normal-toilet-primary-reflection.exr",
+      "unit-01--kitchen": "normal-kitchen-reflection.exr",
+      "unit-01--living": "normal-living-reflection.exr",
+      "unit-01--dining": "normal-dining-reflection.exr",
+      "unit-01--balcony-living": "normal-balcony-living-reflection.exr",
+      "unit-01--balcony-kitchen": "normal-balcony-kitchen-reflection.exr",
+      "unit-01--circulation": "normal-circulation-reflection.exr"
+    }
+  },
+  "vibrant": {
+    "maps": {
+      "shell": {
+        "texture": "vibrant-shell.webp",
+        "linearRange": 3,
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      "furniture": {
+        "texture": "vibrant-furniture.webp",
+        "linearRange": 3,
+        "size": [
+          3072,
+          3072
+        ]
+      }
+    },
+    "probes": {
+      "unit-01--bedroom-primary": "vibrant-bedroom-primary-reflection.exr",
+      "unit-01--bedroom-outer": "vibrant-bedroom-outer-reflection.exr",
+      "unit-01--bedroom-inner": "vibrant-bedroom-inner-reflection.exr",
+      "unit-01--toilet-upper": "vibrant-toilet-upper-reflection.exr",
+      "unit-01--toilet-common": "vibrant-toilet-common-reflection.exr",
+      "unit-01--toilet-primary": "vibrant-toilet-primary-reflection.exr",
+      "unit-01--kitchen": "vibrant-kitchen-reflection.exr",
+      "unit-01--living": "vibrant-living-reflection.exr",
+      "unit-01--dining": "vibrant-dining-reflection.exr",
+      "unit-01--balcony-living": "vibrant-balcony-living-reflection.exr",
+      "unit-01--balcony-kitchen": "vibrant-balcony-kitchen-reflection.exr",
+      "unit-01--circulation": "vibrant-circulation-reflection.exr"
+    }
+  }
+}
