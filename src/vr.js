@@ -1,6 +1,43 @@
-import { StereoEffect } from 'three/addons/effects/StereoEffect.js';
+import { StereoCamera, Vector2, Vector4 } from 'three';
 
-export function makeVr(renderer, photo, motionLook, onState, onNotice) {
+function makePhoneStereo(renderer) {
+  const stereo = new StereoCamera();
+  stereo.aspect = .5;
+  stereo.eyeSep = 0;
+  const size = new Vector2();
+  const viewport = new Vector4();
+  const scissor = new Vector4();
+  return {
+    setEyeSeparation(value) { stereo.eyeSep = value; },
+    render(scene, camera) {
+      camera.updateWorldMatrix(true, false);
+      stereo.update(camera);
+      renderer.getSize(size);
+      renderer.getViewport(viewport);
+      renderer.getScissor(scissor);
+      const scissorTest = renderer.getScissorTest();
+      const autoClear = renderer.autoClear;
+      const half = Math.floor(size.x / 2);
+      renderer.autoClear = false;
+      renderer.setScissorTest(false);
+      renderer.clear();
+      renderer.setScissorTest(true);
+      for (const [eye, x, width] of [[stereo.cameraL, 0, half], [stereo.cameraR, half, size.x - half]]) {
+        // The walkthrough uses camera layers to switch between the original and baked meshes.
+        eye.layers.mask = camera.layers.mask;
+        renderer.setScissor(x, 0, width, size.y);
+        renderer.setViewport(x, 0, width, size.y);
+        renderer.render(scene, eye);
+      }
+      renderer.setViewport(viewport);
+      renderer.setScissor(scissor);
+      renderer.setScissorTest(scissorTest);
+      renderer.autoClear = autoClear;
+    },
+  };
+}
+
+export function makeVr(renderer, photo, motionLook, onState, onNotice, selectNavigation) {
   let active = false;
   let mode = 'none'; // 'none' | 'webxr' | 'cardboard'
   let webxrSupported = false;
@@ -17,7 +54,7 @@ export function makeVr(renderer, photo, motionLook, onState, onNotice) {
 
   const c0 = renderer.xr.getController(0);
   const c1 = renderer.xr.getController(1);
-  const onSelect = () => { if (mode === 'webxr') photo.selectGazed(); };
+  const onSelect = () => { if (mode === 'webxr' && !selectNavigation?.()) photo.selectGazed(); };
   c0.addEventListener('select', onSelect);
   c1.addEventListener('select', onSelect);
 
@@ -53,10 +90,7 @@ export function makeVr(renderer, photo, motionLook, onState, onNotice) {
   }
 
   async function enterCardboard() {
-    if (!stereo) {
-      stereo = new StereoEffect(renderer);
-      stereo.setEyeSeparation(0);
-    }
+    stereo ??= makePhoneStereo(renderer);
     const res = await motionLook.enable();
     if (!res.ok && res.reason === 'denied') {
       onNotice?.('VR head tracking needs Motion permission. Using touch/recenter in split-screen.');
@@ -73,8 +107,6 @@ export function makeVr(renderer, photo, motionLook, onState, onNotice) {
     mode = 'cardboard';
     active = true;
     photo.setVrMode(true);
-    photo.view.fov = 94;
-    photo.view.updateProjectionMatrix();
     onState?.(true, mode);
   }
 
@@ -124,6 +156,7 @@ export function makeVr(renderer, photo, motionLook, onState, onNotice) {
     enter,
     exit,
     toggle: () => (active ? exit() : enter()),
+    setWalkDepth(enabled) { stereo?.setEyeSeparation(enabled ? .064 : 0); },
     get active() { return active; },
     get mode() { return mode; },
     get effect() { return mode === 'cardboard' ? stereo : null; },

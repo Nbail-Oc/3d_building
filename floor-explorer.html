@@ -19,7 +19,7 @@
     <label id="walk-location-wrap" class="nav-location" hidden><span class="sr-only">Room</span><select id="walk-location" aria-label="Choose room"></select></label>
     <div id="unit-switch" class="unit-switch" role="group" aria-label="Floor view scope"></div>
     <div class="topbar-controls">
-      <button id="label-toggle" class="label-toggle" type="button" aria-pressed="true">Labels</button>
+      <button id="label-toggle" class="label-toggle" type="button" aria-pressed="true" aria-controls="room-location">Labels</button>
       <button id="tour-toggle" class="label-toggle pano-toggle" type="button" aria-pressed="false">360° tour</button>
       <div id="mode-switch" class="unit-switch mode-switch" role="group" aria-label="Viewing mode" hidden>
         <button id="mode-walk" type="button" aria-pressed="true">Walk in 3D</button>
@@ -45,7 +45,7 @@
       </section>
     </aside>
     <section id="viewport" class="viewport" aria-label="Interactive floor model" aria-busy="true">
-      <canvas id="scene" tabindex="0" aria-label="3D floor. Use the room list to enter by keyboard."></canvas>
+      <canvas id="scene" tabindex="0" aria-label="3D floor. In the overview, use arrow keys to pan and the room list to enter a room."></canvas>
       <div class="overview-tools">
         <a id="overview-home" class="overview-home" href="./?skipIntro=1" aria-label="Back to Aurelia Residences"><span aria-hidden="true">←</span><span>Residences</span></a>
         <span class="view-index" id="view-index"><i></i> OVERVIEW</span>
@@ -70,8 +70,9 @@
       <div id="tooltip" class="tooltip" hidden></div>
       <pre id="viewer-stats" class="viewport-stats" hidden></pre>
       <div id="menu-tools" class="menu-tools" hidden>
-        <span class="hint desktop-hint">Drag to orbit <b>·</b> Scroll to zoom</span>
-        <span class="hint touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span>
+        <span id="overview-drag-hint" class="hint desktop-hint">Drag to orbit · Shift-drag or arrow keys to pan · Scroll to zoom</span>
+        <span id="overview-touch-hint" class="hint touch-hint">Drag to orbit · Pinch to zoom</span>
+        <button id="pan-view" class="label-toggle" type="button" aria-pressed="false" aria-controls="scene">Pan view</button>
         <button id="reset" type="button" aria-label="Reset camera" title="Reset camera">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9a8 8 0 1 1-.5 5m.5-5V4m0 5h5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Reset view</span>
@@ -80,12 +81,11 @@
       </div>
       <div id="touch-preview" class="touch-preview" hidden></div>
       <div id="walk-hud" class="walk-hud" hidden>
-        <div class="location"><span>YOU ARE HERE</span><strong id="location"></strong><small id="location-unit"></small></div>
-        <span id="walk-label" class="walk-label" hidden></span>
+        <div class="location" id="room-location"><span>YOU ARE HERE</span><strong id="location"></strong><small id="location-unit"></small><small id="location-details"></small></div>
         <button id="interact" type="button" hidden><kbd>E</kbd><span>Open door</span></button>
         <span class="pano-help"><span class="drag-copy">Drag to look · Select doorways or Enter to move</span><span class="mouse-copy">Move mouse to look · Click doorways to move</span></span>
         <span id="pano-status" class="pano-status" role="status" hidden></span>
-        <nav id="tour-destinations" class="tour-destinations" aria-label="Nearby rooms" hidden></nav>
+        <nav id="tour-destinations" class="tour-destinations" aria-label="Tour rooms" hidden></nav>
         <div id="walk-controls" class="walk-controls">
           <button id="look" type="button">Capture mouse</button>
           <button id="ceiling-toggle" type="button" aria-pressed="false">Ceiling</button>

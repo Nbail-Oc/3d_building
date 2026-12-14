@@ -45,7 +45,14 @@ function title(text) {
   return String(text).replace(/[-_]/g,' ').replace(/(^|\s)\S/g,c=>c.toUpperCase());
 }
 export function describe(room) {
-  return [room.dimensions, room.area && `${room.area.toFixed(1)} m²`].filter(Boolean).join(' · ');
+  return [room.printed || room.dimensions, formatRoomArea(room)].filter(Boolean).join(' · ');
+}
+
+export function formatRoomArea(room) {
+  if (!(room.area > 0)) return '';
+  const sqFt = Math.round(room.area * 10.7639104167).toLocaleString('en-IN');
+  const surface = room.unit && room.kind !== 'balcony' ? 'carpet' : 'floor area';
+  return `≈ ${sqFt} sq ft ${surface}`;
 }
 
 export function indexFloor(plan, scene) {
@@ -72,12 +79,11 @@ export function indexFloor(plan, scene) {
     const polygon=(raw.polygon || []).map(p=>project(p,placement));
     const size=raw.size?.meters;
     const dims=size || (raw.width ? [raw.width] : [bound.max.x-bound.min.x,bound.max.z-bound.min.z]);
-    const spread=bound.getSize(new Vector3());
     const name=raw.name ? title(raw.name.toLowerCase()) : id;
     rooms.push({id,name,kind:raw.kind || root.userData.kind || 'room', unit,
       dimensions:dims.filter(x=>x>0).map(x=>x.toFixed(2)).join(' × ')+' m',
       printed:raw.size?.printed || raw.printed_width || null,
-      area:raw.area_m2 || (polygon.length?area(polygon):(topArea(meshes)||spread.x*spread.z)),
+      area:(polygon.length>=3?area(polygon):0)||topArea(meshes)||raw.area_m2||0,
       raw,polygon,measure,bound,meshes,center:bound.getCenter(new Vector3()),root,
       note:raw.notes || raw.note || null});
     if (unit) groups.set(unit,placement?.id);

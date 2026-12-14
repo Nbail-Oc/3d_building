@@ -1,4 +1,4 @@
-import { Color, Raycaster, Vector2, Vector3 } from 'three';
+import { Color, MOUSE, Raycaster, TOUCH, Vector2, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { gsap } from 'gsap';
 
@@ -27,6 +27,20 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   const originals=new Map();
   let highlighted,hoverBase,animation,moved=false,press=null,gesture=false,tapped=null;
   let hoverCooldown=0, pointerCount=0, animationStart=0, pendingHover=null;
+
+  function startCameraGesture() {
+    pendingHover=null;
+    animation?.kill();
+    animation=null;
+    hoverBase=null;
+    highlight(null);
+    hoverCooldown=performance.now()+350;
+  }
+
+  canvas.addEventListener('keydown',event=>{
+    if(orbit.enabled && event.code.startsWith('Arrow')) startCameraGesture();
+  });
+  orbit.listenToKeyEvents(canvas);
 
   function frameDistance(box, target, bearing, margin, fov=baseFov){
     right.crossVectors(worldUp,bearing).normalize();
@@ -255,7 +269,8 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
         return;
       }
     }
-    if(!orbit.enabled||!isClick) return;
+    if(moved) hoverCooldown=performance.now()+350;
+    if(!orbit.enabled||!isClick||event.shiftKey||event.ctrlKey||event.metaKey) return;
     const room=hit(event.clientX,event.clientY);
     if(event.pointerType==='touch'){
       if(room&&tapped===room) handlers.enter(room);
@@ -273,12 +288,7 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   });
   canvas.addEventListener('wheel',()=>{
     if(!orbit.enabled) return;
-    pendingHover=null;
-    animation?.kill();
-    animation=null;
-    hoverBase=null;
-    highlight(null);
-    hoverCooldown=performance.now()+350;
+    startCameraGesture();
   },{passive:true});
 
   function step(now){
@@ -301,6 +311,11 @@ export function makeMenu(camera, canvas, index, bounds, handlers, duration) {
   }
   return {
     fit,focusBounds,step,orbit,highlight,clearHover:()=>{pendingHover=null;highlight(null);},
+    setPan(enabled){
+      orbit.mouseButtons.LEFT=enabled?MOUSE.PAN:MOUSE.ROTATE;
+      orbit.touches.ONE=enabled?TOUCH.PAN:TOUCH.ROTATE;
+      startCameraGesture();
+    },
     reset:()=>{pendingHover=null;tapped=null;handlers.touchPreview(null);highlight(null);hoverBase=null;tween(homeCamera,homeTarget,duration(.58),'power2.inOut',undefined,baseFov);},
     pause:()=>{pendingHover=null;animation?.kill();animation=null;hoverBase=null;highlight(null);tapped=null;camera.fov=baseFov;camera.updateProjectionMatrix();orbit.enabled=false;},
     resume:()=>{orbit.enabled=true;fit();},

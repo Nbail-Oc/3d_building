@@ -107,7 +107,7 @@ export function makeUi(plan,index,actions){
     const line=document.createElement('span');
     line.textContent=describe(room);
     const extra=document.createElement('small');
-    extra.textContent=[room.unit&&`Unit ${room.unit}`,room.printed,typeof room.note==='string'?room.note:null].filter(Boolean).join(' · ');
+    extra.textContent=[room.unit&&`Unit ${room.unit}`,typeof room.note==='string'?room.note:null].filter(Boolean).join(' · ');
     el.append(name,line,extra);
   }
   return {
@@ -140,6 +140,7 @@ export function makeUi(plan,index,actions){
     walk(room){
       ui('location').textContent=room.name;
       ui('location-unit').textContent=room.unit?`Unit ${room.unit}`:'Common floor';
+      ui('location-details').textContent=describe(room);
       walkLoc.value=room.id;
       ui('announcement').textContent=`Entered ${room.name}${room.unit?`, unit ${room.unit}`:''}`;
     },
@@ -154,7 +155,6 @@ export function makeUi(plan,index,actions){
       ui('motion-toggle').hidden=!walking;
       if(!walking)ui('recenter-view').hidden=true;
       ui('unit-switch').hidden=walking;
-      ui('label-toggle').hidden=walking;
       ui('tour-toggle').hidden=walking;
       tooltip.hidden=true;touch.hidden=true;
     },

@@ -22,6 +22,7 @@ import { furnishDetails } from './decor.js';
 import { makeWalkthroughBake } from './walkthrough-bake.js';
 import { makeMotionLook } from './motion-look.js';
 import { makeVr } from './vr.js';
+import { makeVrNavigation } from './vr-navigation.js';
 import { makePanorama } from './panorama.js';
 import wallCaps from './wall-caps.json';
 
@@ -166,19 +167,59 @@ async function boot(){
   }
   if(index.byId.has('passage'))tourOrder.push('passage');
   for(const room of index.rooms)if(!tourOrder.includes(room.id))tourOrder.push(room.id);
+  const roomName=id=>{
+    const name=id.split('--')[1]?.replaceAll('-',' ')||index.byId.get(id).name;
+    return name[0].toUpperCase()+name.slice(1);
+  };
+  const tourRooms=new Map();
+  for(const id of tourOrder){
+    const unit=index.byId.get(id).unit;
+    if(!unit)continue;
+    if(!tourRooms.has(unit))tourRooms.set(unit,[]);
+    tourRooms.get(unit).push({id,name:roomName(id)});
+  }
+  const vrUnits=[...tourRooms].map(([unit,rooms])=>({id:rooms[0].id,name:`Unit ${unit}`,detail:rooms[0].name}));
+  const floorNumber=query.get('fromFloor')?.match(/floor-(\d+)$/)?.[1];
+  const vrFloorLabel=floorNumber ? `Floor ${Number(floorNumber)} · Units` : 'Units on this floor';
 
+  let roomStripKey='';
   function renderDestinations(spots=[]){
     const nav=ui('tour-destinations');
-    nav.replaceChildren();
-    for(const spot of spots){
-      if(!spot.sceneId||!index.byId.has(spot.sceneId))continue;
-      const btn=document.createElement('button');
-      btn.type='button';
-      btn.textContent=spot.text||spot.sceneId;
-      btn.addEventListener('click',()=>switchRoom(spot.sceneId));
-      nav.append(btn);
+    const unit=focusRoom?.unit;
+    const ids=!panorama||!focusRoom ? [] : unit
+      ? tourOrder.filter(id=>index.byId.get(id)?.unit===unit)
+      : [focusRoom.id,...spots.map(spot=>spot.sceneId).filter(id=>index.byId.has(id))];
+    const key=ids.join('|');
+    if(key!==roomStripKey){
+      roomStripKey=key;
+      nav.replaceChildren();
+      for(const id of ids){
+        const room=index.byId.get(id);
+        const button=document.createElement('button');
+        const img=document.createElement('img');
+        const label=document.createElement('span');
+        button.type='button';
+        button.dataset.roomId=id;
+        img.alt='';
+        img.loading='lazy';
+        img.decoding='async';
+        img.src=new URL(`tour-panoramas/thumbs/${id}.webp`,document.baseURI).href;
+        img.addEventListener('error',()=>img.remove(),{once:true});
+        label.textContent=(unit||!room.unit?'':`Unit ${room.unit} · `)+roomName(id);
+        label.title=label.textContent;
+        button.append(img,label);
+        button.addEventListener('click',()=>{if(id!==focusRoom?.id)switchRoom(id);});
+        nav.append(button);
+      }
     }
-    nav.hidden=!panorama||!nav.childElementCount;
+    nav.hidden=!ids.length;
+    for(const button of nav.children){
+      if(button.dataset.roomId===focusRoom.id){
+        if(button.getAttribute('aria-current')==='true')continue;
+        button.setAttribute('aria-current','true');
+        nav.scrollLeft=button.offsetLeft-(nav.clientWidth-button.offsetWidth)/2;
+      } else button.removeAttribute('aria-current');
+    }
   }
 
   function switchRoom(nextId){
@@ -187,15 +228,24 @@ async function boot(){
     if(mode==='menu'){enter(nextRoom,tourArmed);return;}
     transitioning=true;
     const targetSpawn=spawns.get(nextRoom.id);
-    const prepareNext=bake&&!bake.ready(nextRoom)?bake.prepare(nextRoom).catch(()=>{}):Promise.resolve();
+    const openAsPhoto=panorama||Boolean(vr?.active&&(nextRoom.unit!=='01'||!targetSpawn));
+    const prepareNext=bake&&!bake.ready(nextRoom,!openAsPhoto)?bake.prepare(nextRoom,!openAsPhoto).catch(()=>{}):Promise.resolve();
     prepareNext.then(()=>{
       fade(()=>{
         focusRoom=nextRoom;
-        if(!panorama&&targetSpawn)walker.start(targetSpawn,nextRoom);
+        if(!openAsPhoto&&targetSpawn){
+          const orientation=vr.active&&walkCamera.quaternion.clone();
+          walker.start(targetSpawn,nextRoom);
+          if(orientation)walkCamera.quaternion.copy(orientation);
+        }
         display.walk(nextRoom);
         isolation.walk(index.groups.get(nextRoom.unit));
         bake?.show(nextRoom);
-        if(panorama)photo.show(nextRoom.id);
+        if(openAsPhoto&&!panorama)setPanorama(true);
+        else if(panorama){
+          renderDestinations();
+          photo.show(nextRoom.id);
+        }
         syncLabels();
         dirty=true;
       });
@@ -213,15 +263,22 @@ async function boot(){
     renderDestinations(entry?.hotSpots||[]);
   });
   let panoPress=null;
+  const clearPanoHover=()=>{
+    canvas.style.cursor='';
+    photo.clearHover();
+  };
   canvas.addEventListener('pointerdown',event=>{
-    if(mode==='walk'&&panorama&&!vr?.active&&(event.pointerType!=='mouse'||event.button===0))
+    if(mode==='walk'&&panorama&&!vr?.active&&(event.pointerType!=='mouse'||event.button===0)){
+      clearPanoHover();
       panoPress={id:event.pointerId,x:event.clientX,y:event.clientY};
+    }
   });
   canvas.addEventListener('pointermove',event=>{
-    if(mode==='walk'&&panorama&&!vr?.active&&!event.buttons)
-      canvas.style.cursor=photo.spotAt(event.clientX,event.clientY,canvas)?'pointer':'';
-    else if(canvas.style.cursor)canvas.style.cursor='';
+    if(mode==='walk'&&panorama&&!vr?.active&&!event.buttons&&event.pointerType!=='touch')
+      canvas.style.cursor=photo.hoverAt(event.clientX,event.clientY,canvas)?'pointer':'';
+    else clearPanoHover();
   });
+  canvas.addEventListener('pointerleave',clearPanoHover);
   canvas.addEventListener('pointerup',event=>{
     const press=panoPress;
     panoPress=null;
@@ -268,6 +325,81 @@ async function boot(){
     ui('recenter-view').hidden=!active;
     dirty=true;
   });
+
+  const vrAnchors=new Map();
+  const sight=new Vector3();
+  function teleportAnchors(room){
+    if(vrAnchors.has(room.id))return vrAnchors.get(room.id);
+    const spawn=spawns.get(room.id);
+    if(!spawn)return [];
+    const {min,max}=room.bound;
+    const points=[spawn];
+    const candidates=[];
+    for(const tx of [.15,.32,.5,.68,.85])for(const tz of [.15,.32,.5,.68,.85]){
+      const hit=index.floorAt(min.x+(max.x-min.x)*tx,min.z+(max.z-min.z)*tz,max.y+2);
+      if(hit?.object.userData.roomId!==room.id)continue;
+      const feet=hit.point.clone();
+      feet.y+=.015;
+      if(collider.canStand(feet))candidates.push({feet});
+    }
+    while(points.length<4&&candidates.length){
+      const separation=point=>Math.min(...points.map(station=>station.feet.distanceToSquared(point.feet)));
+      candidates.sort((a,b)=>separation(b)-separation(a));
+      if(separation(candidates[0])<.55**2)break;
+      points.push(candidates.shift());
+    }
+    vrAnchors.set(room.id,points);
+    return points;
+  }
+  function anchorVisible(spot,eye){
+    sight.copy(spot.feet);
+    sight.y+=.07;
+    const distance=eye.distanceTo(sight);
+    return Math.hypot(eye.x-sight.x,eye.z-sight.z)>.42&&collider.viewDistance(eye,sight)>=distance-.08;
+  }
+  const vrNavigation=makeVrNavigation({
+    state:()=>{
+      const room=focusRoom;
+      const walking=Boolean(room&&!panorama);
+      return {room:room?.id,unit:room?.unit,rooms:tourRooms.get(room?.unit)||[],units:vrUnits,floor:vrFloorLabel,
+        walking,canWalk:vr?.mode==='cardboard'&&room?.unit==='01'&&spawns.has(room.id),
+        anchors:walking?teleportAnchors(room):[]};
+    },
+    openRoom:id=>{if(id!==focusRoom?.id)switchRoom(id);},
+    changeView:async walking=>{
+      if(transitioning||!focusRoom)return;
+      const room=focusRoom;
+      const spawn=spawns.get(room.id);
+      if(walking&&(!spawn||room.unit!=='01'||vr.mode!=='cardboard'))return;
+      transitioning=true;
+      if(walking)await bake.prepare(room,true).catch(()=>{});
+      if(!vr.active||focusRoom!==room){transitioning=false;return;}
+      fade(()=>{
+        if(walking){
+          const orientation=walkCamera.quaternion.clone();
+          walker.start(spawn,room);
+          walkCamera.quaternion.copy(orientation);
+        }
+        setPanorama(!walking);
+        if(walking)bake.show(room);
+      });
+    },
+    teleport:spot=>{
+      if(transitioning||panorama||!focusRoom||!collider.canStand(spot.feet)||!anchorVisible(spot,walkCamera.position))return;
+      transitioning=true;
+      fade(()=>{
+        const orientation=walkCamera.quaternion.clone();
+        const looking=walkCamera.getWorldDirection(new Vector3()).add(spot.feet);
+        walker.start({feet:spot.feet,looking},focusRoom);
+        walkCamera.quaternion.copy(orientation);
+      });
+    },
+    recenter:()=>motionLook.recenter(),
+    exit:()=>vr.exit(),
+    anchorVisible,
+  });
+  const updateVrNavigation=(stage,camera,now,coversHotspot)=>vrNavigation.update(stage,camera,now,transitioning,
+    vr.effect ? walkCamera.aspect : 2,coversHotspot);
   ui('motion-toggle').addEventListener('click',async()=>{
     if(motionLook.active)motionLook.disable();
     else await motionLook.enable();
@@ -288,15 +420,19 @@ async function boot(){
   vr=makeVr(renderer,photo,motionLook,(active)=>{
     ui('mode-vr').setAttribute('aria-pressed',String(active));
     ui('walk-hud').classList.toggle('vr-active',active);
+    if(active&&document.pointerLockElement===canvas)document.exitPointerLock();
+    walker.setVrTeleport(active&&!panorama);
+    if(!active)vrNavigation.reset();
     syncModeButtons();
     syncChrome();
+    resize();
     dirty=true;
   },message=>{
     const status=ui('pano-status');
     status.hidden=!message;
     status.textContent=message||'';
     if(message)setTimeout(()=>{if(status.textContent===message)status.hidden=true;},3200);
-  });
+  },()=>vrNavigation.select());
   function syncModeButtons(){
     const inVr=Boolean(vr?.active);
     ui('mode-walk').setAttribute('aria-pressed',String(!panorama&&!inVr));
@@ -317,7 +453,7 @@ async function boot(){
   });
   ui('mode-vr').addEventListener('click',async()=>{
     if(mode!=='walk')return;
-    if(!panorama)setPanorama(true);
+    if(!vr.active&&!panorama)setPanorama(true);
     await vr.toggle();
     syncModeButtons();
     syncLabels();
@@ -372,8 +508,7 @@ async function boot(){
   });
   function syncLabels(){
     roomLabels.setVisible(labelsVisible&&mode==='menu');
-    ui('walk-label').hidden=mode!=='walk'||!labelsVisible;
-    ui('walk-label').textContent=mode==='walk'&&focusRoom?focusRoom.name:'';
+    ui('room-location').hidden=mode!=='walk'||!labelsVisible;
     ui('label-toggle').setAttribute('aria-pressed',String(labelsVisible));
     ui('tour-toggle').setAttribute('aria-pressed',String(tourArmed));
     ui('tour-prompt').hidden=mode!=='menu'||!tourArmed;
@@ -385,6 +520,17 @@ async function boot(){
     syncLabels();
     if(mode==='walk')canvas.focus({preventScroll:true});
   });
+  const panButton=ui('pan-view');
+  panButton.addEventListener('click',()=>{
+    const enabled=panButton.getAttribute('aria-pressed')!=='true';
+    panButton.setAttribute('aria-pressed',String(enabled));
+    menu.setPan(enabled);
+    ui('overview-drag-hint').textContent=enabled?'Drag or use arrow keys to pan · Scroll to zoom'
+      :'Drag to orbit · Shift-drag or arrow keys to pan · Scroll to zoom';
+    ui('overview-touch-hint').textContent=enabled?'Drag to pan · Pinch to zoom':'Drag to orbit · Pinch to zoom';
+    canvas.focus({preventScroll:true});
+    dirty=true;
+  });
   ui('tour-toggle').addEventListener('click',()=>{
     tourArmed=!tourArmed;
     syncLabels();
@@ -393,8 +539,13 @@ async function boot(){
     panorama=value;
     bake.setWalkLighting(!value);
     walker.setPanorama(value);
+    walker.setVrTeleport(Boolean(vr?.active&&!value));
+    vr?.setWalkDepth(!value);
     ui('walk-hud').classList.toggle('panorama',value);
-    if(value&&focusRoom)photo.show(focusRoom.id);
+    if(value&&focusRoom){
+      renderDestinations();
+      photo.show(focusRoom.id);
+    }
     else {
       panoPress=null;
       canvas.style.cursor='';
@@ -560,9 +711,8 @@ async function boot(){
     }
     if(vr.active||dirty||moved||camera!==previousCamera){
       const overview=mode==='menu';
-      if(vr.active)photo.stepGaze(now);
       sky.update(!overview?camera:null);
-      const action=mode==='walk'&&!panorama?operable.target(walkCamera,focusRoom,collider):null;
+      const action=mode==='walk'&&!panorama&&!vr.active?operable.target(walkCamera,focusRoom,collider):null;
       const hint=action?`${action.open?'Close':'Open'} ${action.sliding?'balcony slider':'door'}`:'';
       if(hint!==actionHint){
         interaction.hidden=!hint;
@@ -586,15 +736,17 @@ async function boot(){
           continuousFrames=0;
         }
       } else continuousFrames=0;
-      const ratio=viewingPhoto?photoScale:mode==='walk'?walkScale:(isolation.activeUnit?nativeScale:Math.min(nativeScale,1.25));
+      const ratio=vr.active&&!panorama?Math.min(walkScale,1):viewingPhoto?photoScale:mode==='walk'?walkScale:(isolation.activeUnit?nativeScale:Math.min(nativeScale,1.25));
       if(!renderer.xr.isPresenting&&renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
       if(overview){
         const background=scene.background;
         scene.background=null;
         renderer.render(scene,camera);
         scene.background=background;
-      } else if(!panorama||!photo.render(renderer,camera,vr.effect)){
-        renderer.render(scene,camera);
+      } else if(!panorama||!photo.render(renderer,camera,vr.effect,now,updateVrNavigation)){
+        if(vr.active)updateVrNavigation(scene,camera,now);
+        if(vr.effect)vr.effect.render(scene,camera);
+        else renderer.render(scene,camera);
       }
       previousCamera=camera;
       savedPosition.copy(camera.position);
@@ -610,7 +762,16 @@ async function boot(){
       get mode(){return mode;},get currentRoom(){return focusRoom?.id;},
       get bakedZones(){return bake?.loadedZones||[];},
       get photoRoom(){return photo.roomId;},
+      get nextScenePreview(){return photo.nextScenePreview;},
       get vrMode(){return vr.mode;},
+      get vrNavigation(){return {...vrNavigation.status,walking:vr.active&&!panorama,
+        anchors:vr.active&&!panorama&&focusRoom?teleportAnchors(focusRoom).map(spot=>spot.feet.toArray()):[]};},
+      aimAtVr(id){
+        const direction=vrNavigation.directionTo(id);
+        if(!direction)return false;
+        walkCamera.lookAt(direction.add(walkCamera.position));
+        return true;
+      },
       get renderCount(){return renderCount;},
       get openings(){return operable.states;},
       get renderStats(){return {...renderer.info.render};},
@@ -678,7 +839,8 @@ async function boot(){
   }
   canvas.dataset.ready='true';
   const fromFloor=query.get('fromFloor');
-  const landingHref=`./?skipIntro=1${fromFloor?`&floor=${encodeURIComponent(fromFloor)}`:''}`;
+  const fromUnit=query.get('fromUnit');
+  const landingHref=`./?skipIntro=1${fromFloor?`&floor=${encodeURIComponent(fromFloor)}`:''}${fromUnit?`&unit=${encodeURIComponent(fromUnit)}`:''}`;
   if(ui('brand-home'))ui('brand-home').href=landingHref;
   if(ui('overview-home'))ui('overview-home').href=landingHref;
   const unitKey=query.get('unit')?.replace(/^unit-/i,'').padStart(2,'0');

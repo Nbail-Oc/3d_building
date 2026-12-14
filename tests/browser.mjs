@@ -127,7 +127,7 @@ try{
     await waitFor(page,'grounded',true);
     if(i===0){
       await page.locator('#label-toggle').click();
-      await page.locator('#walk-label').waitFor();
+      await page.locator('#room-location').waitFor({ state: 'hidden' });
       await page.locator('#fixture-toggle').click();
       assert.equal(await page.locator('#fixture-toggle').getAttribute('aria-pressed'),'false');
       await page.locator('#fixture-toggle').click();

@@ -2,6 +2,7 @@ import {
   Box3, CanvasTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter,
   Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3,
 } from 'three';
+import { formatRoomArea } from './plan.js';
 
 const CANVAS_WIDTH = 1024;
 const CANVAS_HEIGHT = 576;
@@ -24,7 +25,7 @@ function getPlaneSize(room, size) {
   return [planeWidth, planeWidth * ASPECT];
 }
 
-function drawLabelCanvas(title, dimensionText, scaleBoost) {
+function drawLabelCanvas(title, dimensionText, areaText, scaleBoost) {
   const width = CANVAS_WIDTH;
   const height = CANVAS_HEIGHT;
   const canvas = document.createElement('canvas');
@@ -49,7 +50,7 @@ function drawLabelCanvas(title, dimensionText, scaleBoost) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  const fontStack = 'Inter, "Segoe UI", system-ui, sans-serif';
+  const fontStack = '"Segoe UI", system-ui, sans-serif';
   const titleText = title.toUpperCase();
   const dimsText = (dimensionText || '').toUpperCase();
 
@@ -60,20 +61,30 @@ function drawLabelCanvas(title, dimensionText, scaleBoost) {
     ctx.font = `800 ${titleSize}px ${fontStack}`;
   }
 
-  const titleY = dimsText ? height * 0.36 : height * 0.5;
+  const titleY = areaText ? height * .29 : dimsText ? height * .36 : height * .5;
   ctx.fillStyle = '#0f1512';
   ctx.fillText(titleText, width / 2, titleY);
 
   if (dimsText) {
-    let dimsSize = Math.round(130 * scaleBoost);
+    let dimsSize = Math.round((areaText ? 105 : 130) * scaleBoost);
     ctx.font = `800 ${dimsSize}px ${fontStack}`;
     while (ctx.measureText(dimsText).width > width * 0.88 && dimsSize > 54) {
       dimsSize -= 4;
       ctx.font = `800 ${dimsSize}px ${fontStack}`;
     }
-    const dimsY = height * 0.67;
+    const dimsY = height * (areaText ? .56 : .67);
     ctx.fillStyle = '#18211c';
     ctx.fillText(dimsText, width / 2, dimsY);
+  }
+  if (areaText) {
+    let size = 77;
+    ctx.font = `700 ${size}px ${fontStack}`;
+    while (ctx.measureText(areaText).width > width * .85 && size > 45) {
+      size -= 4;
+      ctx.font = `700 ${size}px ${fontStack}`;
+    }
+    ctx.fillStyle = '#263b2c';
+    ctx.fillText(areaText, width / 2, height * .76);
   }
 
   return canvas;
@@ -105,11 +116,12 @@ export function makeRoomLabels(scene, renderer, index) {
     const [planeWidth, planeHeight] = getPlaneSize(room, size);
     const scaleBoost = Math.max(1, Math.min(1.32, 2.35 / planeWidth));
     const boostBucket = Math.round(scaleBoost * 20) / 20;
-    const materialKey = `${room.name}|${room.printed}|${boostBucket}`;
+    const areaText = formatRoomArea(room);
+    const materialKey = `${room.name}|${room.printed}|${areaText}|${boostBucket}`;
 
     let material = materialCache.get(materialKey);
     if (!material) {
-      const canvas = drawLabelCanvas(room.name, room.printed, boostBucket);
+      const canvas = drawLabelCanvas(room.name, room.printed, areaText, boostBucket);
       const texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;
       texture.anisotropy = maxAnisotropy;

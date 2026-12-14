@@ -10,12 +10,12 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
   const feet=new Vector3(), lastSafe=new Vector3(), heading=new Vector3(), side=new Vector3(), delta=new Vector3();
   const stick=new Vector2(), lookAngles=new Euler(0,0,0,'YXZ'), zUp=new Vector3(0,1,0);
   let active=false,velocity=0,period=0,tracked=null,stickId=null,lookId=null,lookX=0,lookY=0;
-  let sinceGround=0,grounded=false,fallbackRoom=null,panorama=false;
+  let sinceGround=0,grounded=false,fallbackRoom=null,panorama=false,vrTeleport=false;
   const counter={wallContacts:0,groundContacts:0};
   const domFocus=()=>document.activeElement?.matches('button, select, input, textarea, a');
   document.addEventListener('keydown',event=>{
     if(!active) return;
-    if(event.code==='KeyE'&&!event.repeat&&!panorama&&(!domFocus()||lock.isLocked)){
+    if(event.code==='KeyE'&&!event.repeat&&!panorama&&!vrTeleport&&(!domFocus()||lock.isLocked)){
       event.preventDefault();
       onInteract();
     }
@@ -39,7 +39,7 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
   document.addEventListener('pointerlockerror',()=>onLock(false));
 
   function requestLock(){
-    if(!active || motionLook?.active || lock.isLocked || matchMedia('(pointer:coarse)').matches || !canvas.requestPointerLock) return;
+    if(!active || vrTeleport || motionLook?.active || lock.isLocked || matchMedia('(pointer:coarse)').matches || !canvas.requestPointerLock) return;
     try{lock.lock();}catch{onLock(false);}
   }
 
@@ -101,7 +101,7 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
     motionLook?.step(elapsed);
     const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-stick.y;
     const right=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+stick.x;
-    if(panorama){
+    if(panorama||vrTeleport){
       if(!motionLook?.active && (right||forward)){
         lookAngles.setFromQuaternion(camera.quaternion);
         lookAngles.y-=right*elapsed*1.7;
@@ -145,5 +145,6 @@ export function makeWalk(camera,canvas,joystick,collider,index,onRoom,onExit,onL
     if(room!==tracked){tracked=room;onRoom(room);}
   }
   return {start,stop,step,requestLock,feet,counter,setPanorama(value){panorama=value;keys.clear();},
+    setVrTeleport(value){vrTeleport=value;keys.clear();if(value&&lock.isLocked)lock.unlock();},
     get locked(){return lock.isLocked;},get grounded(){return grounded;}};
 }
