@@ -12,6 +12,8 @@ import {
 import { formatAreaSqFt } from '../../constants/floorPlanConfig';
 import { UNIT_STATUS_META } from '../../data/floorAvailability';
 import { prefersReducedMotion } from '../../utils/motion';
+import { ResidenceActions } from '../SalesAssist.jsx';
+import { rupees } from '../../data/residenceTools.js';
 
 /**
  * Reusable horizontal apartment residence card with stable measured-height
@@ -28,6 +30,7 @@ export default function ApartmentCard({
   onLeave,
   onToggleExpand,
   onOpenPreview,
+  sales,
 }) {
   const cardRef = useRef(null);
   const detailsWrapRef = useRef(null);
@@ -195,6 +198,7 @@ export default function ApartmentCard({
           </p>
 
           <span className="fx-unit-card__cta">
+            <span>{rupees.format(unit.price)}</span>
             <span>{isExpanded ? 'Hide Details' : 'View Details'}</span>
             <ArrowRight
               size={12}
@@ -205,6 +209,7 @@ export default function ApartmentCard({
           </span>
         </div>
       </button>
+      <ResidenceActions unit={unit} sales={sales} />
 
       {/* Expandable Residence Specifications + View in 3D CTA */}
       <div
@@ -257,6 +262,7 @@ export default function ApartmentCard({
           </dl>
 
           <p className="fx-unit-card__desc">{unit.description}</p>
+          <ResidenceActions unit={unit} sales={sales} details selection={false} />
 
           <button
             ref={isExpanded ? previewBtnRef : null}

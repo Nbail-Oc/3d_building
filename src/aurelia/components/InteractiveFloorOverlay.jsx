@@ -38,6 +38,7 @@ export default function InteractiveFloorOverlay({
   isInteractive,
   shouldLoad = true,
   showAvailability = false,
+  matchedFloors,
   onSelectFloor,
   restoreFocusFloorId = null,
   onFocusRestored,
@@ -391,7 +392,7 @@ export default function InteractiveFloorOverlay({
               data-status={floor.availability.statusKey}
               data-floor-key={floor.floorKey}
               style={{ '--floor-status-color': floor.availability.colour }}
-              className={`floor-mask-path ${isActive ? 'is-active' : ''}`}
+              className={`floor-mask-path ${isActive ? 'is-active' : ''} ${matchedFloors?.has(floor.floorKey) ? 'is-match' : ''}`}
               tabIndex={isInteractive ? 0 : -1}
               role="button"
               aria-label={floor.computedAriaLabel}

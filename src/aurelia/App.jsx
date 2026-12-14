@@ -7,14 +7,17 @@ import { prefersReducedMotion } from './utils/motion';
 import ArchitecturalScene from './components/ArchitecturalScene';
 import LoadingScreen from './components/LoadingScreen';
 import IntroControls from './components/IntroControls';
-import Navbar from './components/Navbar';
+import LandingNavigation from './components/LandingNavigation';
 import HeroContent from './components/HeroContent';
-import AvailabilityLegend from './components/AvailabilityLegend';
 import FloorExplorer from './components/floor-explorer/FloorExplorer';
+import SalesAssist from './components/SalesAssist.jsx';
+import { getApartment } from './data/floorAvailability.js';
 
 function parseInitialLandingState() {
   if (typeof window === 'undefined') return { skipIntro: false, initialFloor: null };
   const params = new URLSearchParams(window.location.search);
+  const shared = getApartment(params.get('unit') || window.location.pathname.match(/\/residences\/([^/]+)/)?.[1]);
+  if (shared) return { skipIntro: true, initialFloor: { ...shared, selectedUnitId: shared.id } };
   const floorParam = params.get('floor');
   const match = floorParam?.match(/^(tower-[ab])-floor-(\d+)$/i);
   const initialFloor = match
@@ -24,6 +27,15 @@ function parseInitialLandingState() {
     skipIntro: Boolean(initialFloor) || params.get('skipIntro') === '1',
     initialFloor,
   };
+}
+
+function readList(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(list) ? [...new Set(list.filter(getApartment))] : [];
+  } catch {
+    return [];
+  }
 }
 
 export default function App() {
@@ -49,6 +61,23 @@ export default function App() {
   const [reservedNotice, setReservedNotice] = useState(null);
   const [showAvailability, setShowAvailability] = useState(false);
   const [selectedFloor, setSelectedFloor] = useState(initialState.initialFloor);
+  const [salesScreen, setSalesScreen] = useState(null);
+  const [saved, setSaved] = useState(() => readList('aurelia-saved'));
+  const [compare, setCompare] = useState(() => readList('aurelia-compare').slice(0, 3));
+  const [matchedFloors, setMatchedFloors] = useState(null);
+  useEffect(() => {
+    try {
+      localStorage.setItem('aurelia-saved', JSON.stringify(saved));
+      localStorage.setItem('aurelia-compare', JSON.stringify(compare));
+    } catch { /* Keep the current session usable when browser storage is blocked. */ }
+  }, [saved, compare]);
+  const sales = {
+    saved, compare,
+    open: (screen, unit) => setSalesScreen({ screen, unit }),
+    toggleSaved: id => setSaved(items => items.includes(id) ? items.filter(item => item !== id) : [...items, id]),
+    toggleCompare: id => setCompare(items => items.includes(id)
+      ? items.filter(item => item !== id) : items.length < 3 ? [...items, id] : items),
+  };
   const [restoreFocusFloorId, setRestoreFocusFloorId] = useState(null);
   const noticeRef = useRef(null);
   const noticeTimerRef = useRef(null);
@@ -77,6 +106,8 @@ export default function App() {
     setRestoreFocusFloorId(null);
     setSelectedFloor(floorSelection);
   }, []);
+  const exploreResidences = () =>
+    handleSelectFloor({ floorId: 'tower-a-floor-12', towerId: 'tower-a', floorNumber: 12 });
 
   const handleCloseFloorExplorer = useCallback(
     (lastViewedFloorId) => {
@@ -142,6 +173,7 @@ export default function App() {
           isInteractiveReady={isInteractiveReady}
           hasVideoError={hasVideoError}
           showAvailability={showAvailability}
+          matchedFloors={matchedFloors}
           isExplorerOpen={isExplorerOpen}
           onSelectFloor={handleSelectFloor}
           restoreFocusFloorId={restoreFocusFloorId}
@@ -166,42 +198,25 @@ export default function App() {
           onPlayIntro={playIntroManually}
         />
 
-        <Navbar
-          isVisible={isInteractiveReady}
+        {isInteractiveReady && <LandingNavigation
           showAvailability={showAvailability}
           onToggleAvailability={toggleAvailability}
-          onSelectReservedFeature={showReservedNotice}
-        />
+          onReservedFeature={showReservedNotice}
+          onFindHome={() => sales.open('find')}
+          onExploreResidences={exploreResidences}
+        />}
 
         <HeroContent
           isVisible={isInteractiveReady}
           isFloorExplorerActive={isInteractiveReady && isImageReady}
-          onExploreResidences={() =>
-            handleSelectFloor({ floorId: 'tower-a-floor-12', towerId: 'tower-a', floorNumber: 12 })
-          }
-          onDiscoverAmenities={() => showReservedNotice('Discover Amenities')}
+          onExploreResidences={exploreResidences}
+          onFindHome={() => sales.open('find')}
         />
 
-        {isInteractiveReady && isImageReady && (
-          <div className="availability-dock">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showAvailability}
-              className={`availability-toggle ${showAvailability ? 'is-on' : ''}`}
-              onClick={toggleAvailability}
-            >
-              <span className="availability-toggle__track" aria-hidden="true">
-                <span className="availability-toggle__thumb" />
-              </span>
-              <span className="availability-toggle__label">
-                Show Availability
-              </span>
-            </button>
-
-            <AvailabilityLegend isVisible />
-          </div>
-        )}
+        {matchedFloors && isInteractiveReady && <div className="sa-tower-matches">
+          <span>{matchedFloors.size} matching floors</span>
+          <button type="button" onClick={() => setMatchedFloors(null)}>Clear</button>
+        </div>}
 
         {reservedNotice && isInteractiveReady && (
           <aside
@@ -231,10 +246,24 @@ export default function App() {
 
       {isExplorerOpen && (
         <FloorExplorer
+          key={selectedFloor.selectedUnitId || selectedFloor.floorId}
           initialFloor={selectedFloor}
           onClose={handleCloseFloorExplorer}
+          sales={sales}
         />
       )}
+      <SalesAssist screen={salesScreen?.screen} unit={salesScreen?.unit} sales={sales}
+        onClose={() => setSalesScreen(null)}
+        onSelect={unit => {
+          setSalesScreen(null);
+          handleSelectFloor({ ...unit, selectedUnitId: unit.id });
+        }}
+        onShowFloors={matches => {
+          setMatchedFloors(new Set(matches.map(unit => unit.floorId)));
+          if (selectedFloor) handleCloseFloorExplorer();
+          setSalesScreen(null);
+        }}
+      />
     </>
   );
 }

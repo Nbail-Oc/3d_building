@@ -168,6 +168,10 @@ function createTowerApartments(towerLetter, availableMap) {
       const displayUnitNumber = formatDisplayUnitNumber(floorNumber, template.unitIndex);
       const isAvailable = Boolean(flags[idx]);
       const viewPrefix = isSkyTier ? 'Elevated Panoramic · ' : '';
+      const carpetAreaSqFt = template.carpetAreaSqFt + (isSkyTier ? 40 : 0);
+      // Illustrative base rates for a premium Kharghar development, in rupees per carpet sq ft.
+      const price = Math.round(carpetAreaSqFt *
+        ([15350, 14900, 15400, 15050][idx] + floorNumber * 45 + (towerSlug === 'b' ? 320 : 0)) / 10000) * 10000;
 
       apartments.push({
         id: `${towerId}-unit-${displayUnitNumber}`,
@@ -179,7 +183,10 @@ function createTowerApartments(towerLetter, availableMap) {
         regionId: template.regionId,
         displayUnitNumber,
         configuration: template.configuration,
-        carpetAreaSqFt: template.carpetAreaSqFt + (isSkyTier ? 40 : 0),
+        carpetAreaSqFt,
+        price,
+        facing: ['East', 'South East', 'South West', 'North West'][idx],
+        balconies: [1, 2, 1, 1][idx],
         bedrooms: template.bedrooms,
         bathrooms: template.bathrooms,
         viewType: `${viewPrefix}${template.viewType}`,
@@ -198,6 +205,8 @@ export const APARTMENT_RECORDS = [
   ...createTowerApartments('A', TOWER_A_AVAILABLE_COUNTS),
   ...createTowerApartments('B', TOWER_B_AVAILABLE_COUNTS),
 ];
+
+export const getApartment = id => APARTMENT_RECORDS.find(unit => unit.id === id);
 
 const APARTMENTS_BY_FLOOR_ID = new Map();
 for (const unit of APARTMENT_RECORDS) {

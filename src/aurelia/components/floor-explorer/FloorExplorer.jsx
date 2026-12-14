@@ -9,6 +9,7 @@ import {
 } from '../../data/floorAvailability';
 import { prefersReducedMotion } from '../../utils/motion';
 import ApartmentPreview from './ApartmentPreview';
+import { walkthroughUrl } from '../SalesAssist.jsx';
 import ApartmentSidebar from './ApartmentSidebar';
 import FloorExplorerHeader from './FloorExplorerHeader';
 import FloorPlanViewer from './FloorPlanViewer';
@@ -38,6 +39,7 @@ function findNearestFloorNumber(candidateFloors, targetFloor) {
 export default function FloorExplorer({
   initialFloor,
   onClose,
+  sales,
 }) {
   const [towerId, setTowerId] = useState(() => initialFloor?.towerId || 'tower-a');
   const [floorNumber, setFloorNumber] = useState(
@@ -47,8 +49,8 @@ export default function FloorExplorer({
       12
   );
   const [hoveredUnitId, setHoveredUnitId] = useState(null);
-  const [selectedUnitId, setSelectedUnitId] = useState(null);
-  const [expandedUnitId, setExpandedUnitId] = useState(null);
+  const [selectedUnitId, setSelectedUnitId] = useState(initialFloor?.selectedUnitId || null);
+  const [expandedUnitId, setExpandedUnitId] = useState(initialFloor?.selectedUnitId || null);
   const [previewUnit, setPreviewUnit] = useState(null);
 
   const overlayRef = useRef(null);
@@ -151,7 +153,7 @@ export default function FloorExplorer({
     closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isPreviewOpenRef.current) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !isPreviewOpenRef.current) {
         event.preventDefault();
         handleClose();
       }
@@ -288,12 +290,9 @@ export default function FloorExplorer({
 
   const handleOpenPreview = useCallback(
     (unit) => {
-      const targetUrl = `./floor-explorer.html?unit=${encodeURIComponent(
-        unit.regionId
-      )}&fromFloor=${encodeURIComponent(currentFloorId)}`;
-      window.location.href = targetUrl;
+      window.location.href = walkthroughUrl(unit);
     },
-    [currentFloorId]
+    []
   );
 
   const handleClosePreview = useCallback(() => {
@@ -321,6 +320,7 @@ export default function FloorExplorer({
         explorerHref={`./floor-explorer.html?fromFloor=${encodeURIComponent(currentFloorId)}`}
         closeButtonRef={closeButtonRef}
         onClose={handleClose}
+        sales={sales}
       />
 
       <div className="fx-workspace">
@@ -361,6 +361,7 @@ export default function FloorExplorer({
           onLeaveUnit={handleLeaveUnit}
           onToggleExpand={handleToggleExpand}
           onOpenPreview={handleOpenPreview}
+          sales={sales}
         />
       </div>
     </div>

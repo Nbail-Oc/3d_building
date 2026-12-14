@@ -14,7 +14,7 @@ export default function HeroContent({
   isVisible,
   isFloorExplorerActive = false,
   onExploreResidences,
-  onDiscoverAmenities,
+  onFindHome,
 }) {
   const containerRef = useRef(null);
   const eyebrowRef = useRef(null);
@@ -71,7 +71,7 @@ export default function HeroContent({
     >
       <div className="hero-content__valley">
         <p ref={eyebrowRef} className="hero-content__eyebrow">
-          A NEW PERSPECTIVE ON LUXURY
+          KHARGHAR, NAVI MUMBAI
         </p>
 
         <h1 ref={headingRef} className="hero-content__title">
@@ -79,7 +79,7 @@ export default function HeroContent({
         </h1>
 
         <p ref={descriptionRef} className="hero-content__description">
-          Where exceptional architecture meets the serenity of nature.
+          Two towers of two- and three-bedroom residences.
         </p>
 
         <div ref={ctasRef} className="hero-content__actions">
@@ -97,9 +97,9 @@ export default function HeroContent({
             type="button"
             className="hero-btn hero-btn--secondary"
             tabIndex={isVisible ? 0 : -1}
-            onClick={onDiscoverAmenities}
+            onClick={onFindHome}
           >
-            <span>Discover Amenities</span>
+            <span>Find a home</span>
           </button>
         </div>
 
@@ -112,7 +112,7 @@ export default function HeroContent({
           aria-disabled={isFloorExplorerActive ? undefined : true}
         >
           <span className="hero-content__hint-dot" aria-hidden="true" />
-          <span>Hover over a floor to explore.</span>
+          <span>Select a floor to explore.</span>
           {!isFloorExplorerActive && (
             <span className="hero-content__hint-phase">Phase II</span>
           )}

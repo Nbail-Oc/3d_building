@@ -20,6 +20,7 @@ export default function ArchitecturalScene({
   isInteractiveReady,
   hasVideoError,
   showAvailability = false,
+  matchedFloors,
   isExplorerOpen = false,
   onSelectFloor,
   restoreFocusFloorId = null,
@@ -73,6 +74,7 @@ export default function ArchitecturalScene({
               isInteractive={showStaticFrame && !isExplorerOpen}
               shouldLoad={shouldPreloadImage}
               showAvailability={showAvailability}
+              matchedFloors={matchedFloors}
               onSelectFloor={onSelectFloor}
               restoreFocusFloorId={restoreFocusFloorId}
               onFocusRestored={onFocusRestored}

@@ -20,6 +20,7 @@ export default function ApartmentSidebar({
   onLeaveUnit,
   onToggleExpand,
   onOpenPreview,
+  sales,
 }) {
   return (
     <aside
@@ -52,6 +53,7 @@ export default function ApartmentSidebar({
               onLeave={onLeaveUnit}
               onToggleExpand={onToggleExpand}
               onOpenPreview={onOpenPreview}
+              sales={sales}
             />
           ))
         ) : (
@@ -61,6 +63,9 @@ export default function ApartmentSidebar({
         )}
       </div>
 
+      {sales.compare.length > 0 && <div className="fx-compare-tray">
+        <button type="button" onClick={() => sales.open('compare')}>Compare {sales.compare.length} of 3</button>
+      </div>}
       <p className="fx-sidebar__note">
         All residence details and availability are fictional demonstration data.
       </p>

@@ -10,6 +10,7 @@ export default function FloorExplorerHeader({
   explorerHref,
   closeButtonRef,
   onClose,
+  sales,
 }) {
   return (
     <header className="fx-header">
@@ -33,6 +34,7 @@ export default function FloorExplorerHeader({
       </div>
 
       <div className="fx-header__actions">
+        <button type="button" className="fx-back-btn fx-finder" onClick={() => sales.open('find')}>Find a home</button>
         {explorerHref && (
           <a className="fx-back-btn fx-3d-btn" href={explorerHref}>
             <Box size={14} strokeWidth={1.6} aria-hidden="true" />
